@@ -1,0 +1,34 @@
+<section id="casechange" class="has-abbr">
+<div class="head">
+<p class="eyebrow">ЕСЛИ QA ИЗМЕНИЛ КЕЙС ПОСЛЕ ТЕСТОВ</p>
+<h2>Кейс изменился — сверяем тесты с ним заново</h2>
+</div>
+<div class="row" style="gap:28px">
+<div style="width:880px;flex:none">
+<table class="mini" style="font-size:20px">
+<tr><th style="width:34px">#</th><th style="width:250px">КТО</th><th>ЧТО ДЕЛАЕТ</th></tr>
+<tr><td class="n">1</td><td><span class="tag t-human">QA</span></td><td>Правит шаги или ожидания кейса через <span class="tag t-agent">agent-qa</span> (UPDATE): в <span class="mono">test-cases.md</span> и в TestRail после «да». C-id не меняется</td></tr>
+<tr><td class="n">2</td><td><span class="tag t-human">QA</span></td><td>Сообщает разработчику: какой кейс и какие шаги изменились</td></tr>
+<tr><td class="n">3</td><td><span class="tag t-agent">agent-tester</span><br><span class="small" style="font-size:17px">запускает разработчик</span></td><td>Находит тесты кейса по метке C-id и сверяет каждый изменённый шаг: покрывает ли его тест по-прежнему → решение по таблице справа</td></tr>
+<tr><td class="n">4</td><td><span class="tag t-agent">agent-coder</span> <span class="tag t-agent">agent-tester</span></td><td>Правят или дописывают тесты, меняют уровень; обновляют матрицу. Стало хуже плана — понижение с причиной</td></tr>
+<tr><td class="n">5</td><td><span class="tag t-agent">agent-reviewer</span></td><td>Ассерты снова соответствуют шагам изменённого кейса</td></tr>
+<tr><td class="n">6</td><td><span class="tag t-human">разработчик</span> <span class="tag t-script">CI</span></td><td>MR → pipeline → новый отчёт покрытия</td></tr>
+<tr><td class="n">7</td><td><span class="tag t-human">QA</span></td><td>Принимает изменённый кейс по новому отчёту</td></tr>
+</table>
+</div>
+<div class="panel grow" style="gap:10px;padding:20px 24px">
+<p class="ph">ЧТО ИЗМЕНИЛОСЬ В ШАГЕ → ЧТО ДЕЛАТЬ С ТЕСТОМ</p>
+<table class="mini" style="font-size:19px">
+<tr><td>Только формулировка</td><td>Тест не трогаем</td></tr>
+<tr><td>Ожидание: код, текст ошибки, поле</td><td><b>Исправить</b> ассерт</td></tr>
+<tr><td>Добавлен шаг</td><td><b>Дописать</b> тест или шаг «не покрыт»</td></tr>
+<tr><td>Шаг удалён</td><td>Убрать из матрицы; <b>снять метку</b>, если тест больше не проверяет кейс</td></tr>
+<tr><td>Нужна проверка через API, а тест unit</td><td><b>Сменить уровень:</b> unit → интеграционный</td></tr>
+<tr><td>Шаг зависит от стенда</td><td>Тест не поможет: «не покрыт» + причина</td></tr>
+<tr><td style="border-bottom:none">Сервис ведёт себя не так, как новый кейс</td><td style="border-bottom:none">Дело не в тесте: <b>баг или новая задача</b></td></tr>
+</table>
+</div>
+</div>
+<p class="abbr"><b>UPDATE</b> — дополнить существующий кейс, номер сохраняется · <b>C-id</b> — номер кейса в TestRail · <b>метка</b> — атрибут <span class="mono">[Trait("TestRail", "C-id")]</span> в тесте · <b>ассерт</b> — проверка ожидаемого результата в тесте · <b>уровень теста</b> — unit (класс без сервиса) или интеграционный (через HTTP) · <b>понижение</b> — покрытие стало хуже обещанного · <b>MR</b> — Merge Request · <b>CI</b> — автопрогон тестов</p>
+<aside>Частый вопрос: что делать, если тесты уже написаны, а QA понял, что кейс надо поправить. Кейс правится как обычно — через agent-qa, с подтверждением, номер в TestRail остаётся тем же. Дальше главное — не забыть, что тесты были написаны под старую версию. QA сообщает разработчику, какие шаги изменились. Разработчик запускает agent-tester: тот по метке находит все тесты кейса и сверяет каждый изменённый шаг. Справа — шпаргалка решений. Поменялась только формулировка — тест не трогаем. Поменялось ожидание — правим ассерт. Добавился шаг — дописываем тест или честно пишем «не покрыт». Если шаг теперь надо проверять через API, а был только unit-тест — меняем уровень на интеграционный. Если шаг зависит от стенда, тест не поможет. А если сервис вообще ведёт себя не так, как новый кейс, — это уже не про тест, а баг или новая задача. После правок — ревью, MR, новый отчёт, и QA принимает кейс по нему.</aside>
+</section>

@@ -465,6 +465,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <p class="pill none">Стадия 2 · старые кейсы и тесты</p>
 <p class="pill none">Шкала покрытия и приёмка</p>
 <p class="pill none">Артефакты и пошаговая схема</p>
+<p class="pill none">QA изменил кейс после тестов</p>
 <p class="pill none">Статус и что нужно от вас</p>
 </div>
 <p class="abbr"><b>стадия</b> — этап процесса AI SDLC: 1 — аналитика и планирование, 2 — разработка, 3 — приёмка · <b>артефакт</b> — файл или запись, которые появляются по ходу задачи (кейс, план, матрица, отчёт) · <b>AI SDLC</b> — процесс разработки с ИИ-агентами</p>
@@ -590,7 +591,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 </table>
 </div>
 <div class="row">
-<div class="card hl"><h3>Красный CI отменяет облегчение</h3><p class="card-text">Упал, пропущен или не найден хоть один тест кейса — весь кейс проверяется вручную</p></div>
+<div class="card hl"><h3>Красные тесты</h3><p class="card-text">Пока тест не починят, кейс проверяется вручную полностью.</p></div>
 <div class="card"><h3>Прозрачный источник</h3><p class="card-text">В отчёте и в TestRail у каждого шага видно: ручной прогон или автотест (имя теста, pipeline, SHA)</p></div>
 </div>
 <p class="abbr"><b>CI</b> — автопрогон тестов в GitLab · <b>смоук</b> — короткая проверка одного шага на стенде · <b>стенд</b> — тестовое окружение · <b>pipeline</b> — один прогон сборки и тестов · <b>SHA</b> — хеш коммита, на котором прогнаны тесты · <b>красный</b> — хоть один тест кейса упал, пропущен или не найден</p>
@@ -603,7 +604,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <h2>По каждому кейсу — шаги, тесты и что делать QA</h2>
 </div>
 <div class="row" style="gap:28px">
-<div class="panel" style="width:1180px;flex:none;gap:14px;padding:24px 28px">
+<div class="panel" style="width:1120px;flex:none;gap:14px;padding:24px 28px">
 <div class="row" style="justify-content:space-between;align-items:baseline"><p class="pm">coverage-report.html · PRJ-4812 › кейс</p><p class="pm">pipeline #48213 · SHA abc123</p></div>
 <div class="row" style="align-items:center;gap:16px"><p class="pt" style="font-size:28px">C40214 · Создание документа — невалидный ИНН</p><span class="st part">ЧАСТИЧНО</span><span class="pm" style="margin-left:auto;color:var(--blue)">открыть в TestRail ↗</span></div>
 <table class="mini">
@@ -612,7 +613,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <tr><td class="n">2</td><td>11 цифр → 400</td><td><span class="st part">логически</span></td><td><span class="mono">InnValidatorTests.Validate_WrongLength_Fails(11)</span></td><td style="color:var(--green);font-weight:600">✓ прошёл</td></tr>
 <tr><td class="n">3</td><td>13 цифр → 400</td><td><span class="st part">логически</span></td><td><span class="mono">InnValidatorTests.Validate_WrongLength_Fails(13)</span></td><td style="color:var(--green);font-weight:600">✓ прошёл</td></tr>
 </table>
-<p class="todo" style="font-size:24px">Что делать QA: вручную шаги 2 и 3 на стенде · шаг 1 засчитан из CI</p>
+<p class="todo" style="font-size:23px">Что делать QA: вручную шаги 2 и 3 · шаг 1 засчитан из CI</p>
 <p class="warn"><b>Понижение:</b> план full → факт partial — граничные значения проверены только unit-тестом валидатора</p>
 <div style="border-top:2px solid #D6D1C2;margin-top:6px;padding-top:14px;display:flex;flex-direction:column;gap:10px">
 <div class="row" style="align-items:center;gap:16px"><p class="pt" style="font-size:26px">C40216 · Удаление документа</p><span class="st red">КРАСНЫЙ</span><span class="pm" style="margin-left:auto">план full</span></div>
@@ -620,20 +621,21 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <tr><td class="n">1</td><td style="width:200px">черновик → 204</td><td><span class="mono">DeleteDocumentApiTests.Delete_Draft_Returns204</span></td><td style="width:240px;color:var(--green);font-weight:600">✓ прошёл</td></tr>
 <tr><td class="n">2</td><td style="width:200px">архивный → 409</td><td><span class="mono">DeleteDocumentApiTests.Delete_Archived_Returns409</span></td><td style="width:240px;color:#A1261B;font-weight:600">✗ упал: 500 вместо 409</td></tr>
 </table>
-<p class="todo" style="font-size:24px;color:#A1261B">Что делать QA: полный ручной прогон · сообщить разработчику, почему падает тест</p>
+<p class="todo" style="font-size:23px;color:#A1261B">Что делать QA: полный ручной прогон · сообщить разработчику</p>
 </div>
 </div>
-<div class="grow tight" style="display:flex;flex-direction:column">
-<div class="card"><h3>Три источника</h3><p class="card-text" style="font-size:24px">Матрица из репозитория, результаты тестов, названия кейсов из TestRail (только чтение)</p></div>
-<div class="card"><h3>Для людей и агента</h3><p class="card-text" style="font-size:24px">HTML — ссылка из MR для QA; JSON — для agent-qa на приёмке</p></div>
-<div class="card"><h3>Предупреждает</h3><p class="card-text" style="font-size:24px">Понижения, тест не найден, метка и матрица расходятся</p></div>
+<div class="panel grow" style="gap:12px;padding:24px 26px">
+<p class="ph">ПРЕДУПРЕЖДЕНИЯ В ОТЧЁТЕ: ПОЧЕМУ И ЧТО ДЕЛАТЬ</p>
+<p class="pm" style="color:var(--ink);font-size:21px"><b>Понижение</b> — тесты закрыли меньше шагов, чем обещали в плане. Причину уже записал agent-tester.<br><span class="todo">QA: проверить эти шаги вручную</span></p>
+<p class="pm" style="color:var(--ink);font-size:21px;border-top:1px solid #D6D1C2;padding-top:12px"><b>Тест не найден</b> — тест из матрицы переименовали или удалили, а матрицу не обновили.<br><span class="todo">QA: кейс вручную полностью, сообщить разработчику — он правит матрицу</span></p>
+<p class="pm" style="color:var(--ink);font-size:21px;border-top:1px solid #D6D1C2;padding-top:12px"><b>Метка ≠ матрица</b> — тест есть в матрице без метки кейса или с меткой, но не в матрице. Ошибка разметки.<br><span class="todo">QA: сообщить разработчику — он поправит метку или матрицу</span></p>
 </div>
 </div>
 <p class="abbr"><b>PRJ-4812</b> — Jira-ключ среза · <b>pipeline</b> — прогон сборки и тестов в CI · <b>SHA</b> — хеш коммита · <b>MR</b> — Merge Request в GitLab · <b>HTML / JSON</b> — версия отчёта для людей / для agent-qa · <b>покрыт / логически</b> — статусы шага по шкале покрытия · <b>понижение</b> — факт хуже обещанного в плане</p>
-<aside>Чтобы QA не разбирался в YAML-матрице, pipeline собирает человекочитаемый HTML-отчёт. Он сгруппирован по кейсам — так QA думает. На слайде восемь мы видели сводку, здесь — как выглядит один кейс в развёрнутом виде: каждый шаг, его статус покрытия, конкретный тест и его результат в pipeline, и внизу — что сделать руками. Отчёт соединяет матрицу из репозитория, результаты тестов и названия кейсов из TestRail; в TestRail он ничего не пишет. Рядом лежит JSON — его QA передаёт agent-qa на приёмке, чтобы агенту не нужен был доступ к GitLab. Саму джобу в CI встраивают SRE по нашей постановке.</aside>
+<aside>Чтобы QA не разбирался в YAML-матрице, pipeline собирает человекочитаемый HTML-отчёт. Он сгруппирован по кейсам — так QA думает. На слайде восемь мы видели сводку, здесь — как выглядит один кейс в развёрнутом виде: каждый шаг, его статус покрытия, конкретный тест и его результат в pipeline, и внизу — что сделать руками. Справа — предупреждения, которые бывают в отчёте: почему они появляются и что с ними делать. Понижение — не ошибка, просто QA проверяет эти шаги руками. «Тест не найден» и «метка не совпадает с матрицей» — ошибки разметки, их исправляет разработчик, а QA до исправления проверяет кейс полностью. Отчёт соединяет матрицу из репозитория, результаты тестов и названия кейсов из TestRail; в TestRail он ничего не пишет. Рядом лежит JSON — его QA передаёт agent-qa на приёмке, чтобы агенту не нужен был доступ к GitLab. Саму джобу в CI встраивают SRE по нашей постановке.</aside>
 </section>
 
-<section id="map" class="has-abbr">
+<section id="map">
 <div class="head">
 <p class="eyebrow">ПОДРОБНАЯ СХЕМА · АРТЕФАКТЫ</p>
 <h2>Что появляется по ходу задачи и кто это пишет</h2>
@@ -652,7 +654,6 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <tr><td>Отчёт приёмки и результаты</td><td><code>docs/reports/&lt;KEY&gt;/test-report.md</code> · TestRail</td><td><span class="tag t-agent">agent-qa · приёмка</span></td><td>QA, следующие задачи</td></tr>
 </table>
 <div class="legend"><span class="tag t-agent">агент (agent-…)</span><span class="tag t-human">человек</span><span class="tag t-script">скрипт / CI</span><span class="tag t-gate">гейт</span><span>— обозначения на следующих слайдах</span></div>
-<p class="abbr"><b>BRD</b> — документ бизнес-требований · <b>FR / BR</b> — функциональные / бизнес-требования · <b>AC</b> — критерий приёмки · <b>TC-xx / C-id</b> — черновой / постоянный номер кейса · <b>AT-xx</b> — запланированный автотест · <b>EPIC / KEY</b> — Jira-ключ эпика / среза · <b>slug</b> — короткое имя среза в имени файла · <b>testrail-api</b> — скрипты для API TestRail, их запускает agent-qa под учётной записью вызвавшего его человека · <b>MR</b> — Merge Request</p>
 <aside>Прежде чем идти по шагам — карта артефактов. Слева что появляется, дальше — где это лежит, кто пишет и кто читает. Почти всё живёт в репозитории сервиса в папке docs, рядом с кодом, — и проходит обычное ревью в MR. В TestRail уходят только сами кейсы, результаты приёмки и два поля покрытия. Источник правды о покрытии — матрица в репозитории; TestRail её зеркалит. Цветом на следующих слайдах обозначено, кто делает шаг: агент, человек, скрипт или CI, и гейт — точка согласования людьми.</aside>
 </section>
 
@@ -745,19 +746,39 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <aside>Стадия 3. Когда pipeline MR прошёл, CI-джоба, которую встроят SRE, собирает отчёт покрытия: берёт матрицу из репозитория, результаты тестов и названия кейсов из TestRail. В TestRail она ничего не пишет. QA открывает HTML по ссылке из MR и сразу видит ручной остаток, а JSON передаёт agent-qa — у agent-qa нет доступа к GitLab. agent-qa считает объём ручной проверки по фактическому статусу; если хоть один тест кейса красный — облегчения нет. После прогона, с согласия QA, результаты пишутся в TestRail, а в два новых поля — фактическое покрытие и список тестов. Перенос кейсов из Change Request в основную базу после релиза делает QA, как и сейчас.</aside>
 </section>
 
-<section id="legacy" class="alt has-abbr">
+<section id="casechange" class="has-abbr">
 <div class="head">
-<p class="eyebrow">СТАРЫЕ ПРОЕКТЫ</p>
-<h2>Тысячи кейсов и сотни тестов без связи — массово не размечаем</h2>
+<p class="eyebrow">ЕСЛИ QA ИЗМЕНИЛ КЕЙС ПОСЛЕ ТЕСТОВ</p>
+<h2>Кейс изменился — сверяем тесты с ним заново</h2>
 </div>
-<div class="row">
-<div class="card hl"><h3>Органический рост</h3><p class="card-text">Связь появляется, когда задача берёт старый кейс в работу: ищем тесты на его шаги и ставим метку на старый тест</p></div>
-<div class="card"><h3>Без дублей</h3><p class="card-text">Новые тесты пишутся только на шаги, которые старыми тестами не закрыты</p></div>
-<div class="card"><h3>«Не оценено» ≠ «Нет»</h3><p class="card-text">Нетронутые кейсы показываются как неоценённые — не как непокрытые</p></div>
+<div class="row" style="gap:28px">
+<div style="width:880px;flex:none">
+<table class="mini" style="font-size:20px">
+<tr><th style="width:34px">#</th><th style="width:250px">КТО</th><th>ЧТО ДЕЛАЕТ</th></tr>
+<tr><td class="n">1</td><td><span class="tag t-human">QA</span></td><td>Правит шаги или ожидания кейса через <span class="tag t-agent">agent-qa</span> (UPDATE): в <span class="mono">test-cases.md</span> и в TestRail после «да». C-id не меняется</td></tr>
+<tr><td class="n">2</td><td><span class="tag t-human">QA</span></td><td>Сообщает разработчику: какой кейс и какие шаги изменились</td></tr>
+<tr><td class="n">3</td><td><span class="tag t-agent">agent-tester</span><br><span class="small" style="font-size:17px">запускает разработчик</span></td><td>Находит тесты кейса по метке C-id и сверяет каждый изменённый шаг: покрывает ли его тест по-прежнему → решение по таблице справа</td></tr>
+<tr><td class="n">4</td><td><span class="tag t-agent">agent-coder</span> <span class="tag t-agent">agent-tester</span></td><td>Правят или дописывают тесты, меняют уровень; обновляют матрицу. Стало хуже плана — понижение с причиной</td></tr>
+<tr><td class="n">5</td><td><span class="tag t-agent">agent-reviewer</span></td><td>Ассерты снова соответствуют шагам изменённого кейса</td></tr>
+<tr><td class="n">6</td><td><span class="tag t-human">разработчик</span> <span class="tag t-script">CI</span></td><td>MR → pipeline → новый отчёт покрытия</td></tr>
+<tr><td class="n">7</td><td><span class="tag t-human">QA</span></td><td>Принимает изменённый кейс по новому отчёту</td></tr>
+</table>
 </div>
-<p class="lead">Связи растут там, где идёт работа. Пилот на целом разделе — возможен позже отдельно.</p>
-<p class="abbr"><b>кейс</b> — тест-кейс TestRail · <b>метка</b> — атрибут <span class="mono">[Trait("TestRail", "C-id")]</span> в коде теста · <b>«не оценено»</b> — покрытие кейса ещё никто не смотрел (не равно «нет покрытия») · <b>пилот</b> — пробный запуск на одном эпике или разделе</p>
-<aside>Что со старыми проектами, где уже полторы тысячи кейсов и куча тестов. Массово сопоставлять всё со всем мы не будем — дорого и неточно. Вместо этого связь появляется органически: как только новая задача переиспользует старый кейс, ищем существующие тесты на его шаги и ставим метку на них. Так мы не пишем дубли и постепенно получаем картину там, где реально идёт работа. А всё, что никто не трогал, честно показывается как «не оценено», а не как «не покрыто».</aside>
+<div class="panel grow" style="gap:10px;padding:20px 24px">
+<p class="ph">ЧТО ИЗМЕНИЛОСЬ В ШАГЕ → ЧТО ДЕЛАТЬ С ТЕСТОМ</p>
+<table class="mini" style="font-size:19px">
+<tr><td>Только формулировка</td><td>Тест не трогаем</td></tr>
+<tr><td>Ожидание: код, текст ошибки, поле</td><td><b>Исправить</b> ассерт</td></tr>
+<tr><td>Добавлен шаг</td><td><b>Дописать</b> тест или шаг «не покрыт»</td></tr>
+<tr><td>Шаг удалён</td><td>Убрать из матрицы; <b>снять метку</b>, если тест больше не проверяет кейс</td></tr>
+<tr><td>Нужна проверка через API, а тест unit</td><td><b>Сменить уровень:</b> unit → интеграционный</td></tr>
+<tr><td>Шаг зависит от стенда</td><td>Тест не поможет: «не покрыт» + причина</td></tr>
+<tr><td style="border-bottom:none">Сервис ведёт себя не так, как новый кейс</td><td style="border-bottom:none">Дело не в тесте: <b>баг или новая задача</b></td></tr>
+</table>
+</div>
+</div>
+<p class="abbr"><b>UPDATE</b> — дополнить существующий кейс, номер сохраняется · <b>C-id</b> — номер кейса в TestRail · <b>метка</b> — атрибут <span class="mono">[Trait("TestRail", "C-id")]</span> в тесте · <b>ассерт</b> — проверка ожидаемого результата в тесте · <b>уровень теста</b> — unit (класс без сервиса) или интеграционный (через HTTP) · <b>понижение</b> — покрытие стало хуже обещанного · <b>MR</b> — Merge Request · <b>CI</b> — автопрогон тестов</p>
+<aside>Частый вопрос: что делать, если тесты уже написаны, а QA понял, что кейс надо поправить. Кейс правится как обычно — через agent-qa, с подтверждением, номер в TestRail остаётся тем же. Дальше главное — не забыть, что тесты были написаны под старую версию. QA сообщает разработчику, какие шаги изменились. Разработчик запускает agent-tester: тот по метке находит все тесты кейса и сверяет каждый изменённый шаг. Справа — шпаргалка решений. Поменялась только формулировка — тест не трогаем. Поменялось ожидание — правим ассерт. Добавился шаг — дописываем тест или честно пишем «не покрыт». Если шаг теперь надо проверять через API, а был только unit-тест — меняем уровень на интеграционный. Если шаг зависит от стенда, тест не поможет. А если сервис вообще ведёт себя не так, как новый кейс, — это уже не про тест, а баг или новая задача. После правок — ревью, MR, новый отчёт, и QA принимает кейс по нему.</aside>
 </section>
 
 <section id="status" class="has-abbr">
