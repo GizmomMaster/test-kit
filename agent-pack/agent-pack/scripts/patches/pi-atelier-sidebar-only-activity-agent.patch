@@ -1,0 +1,20 @@
+--- a/node_modules/pi-atelier-sidebar-only/src/run-activity.ts
++++ b/node_modules/pi-atelier-sidebar-only/src/run-activity.ts
+@@ -136,6 +136,17 @@
+ 			return summarizePatternTool(args, cwd);
+ 		case "ls":
+ 			return truncateSummary(shortenPath(getString(args, "path"), cwd), MAX_SUMMARY_COLUMNS);
++		case "Agent":
++		case "agent":
++		case "subagent":
++			// agent-pack: имя субагента + описание вместо пустой сводки («—»)
++			// tintinweb: subagent_type/description; nicobailon: agent/task.
++			return truncateSummary(
++				[getString(args, "subagent_type") || getString(args, "agent"), sanitizeText(getString(args, "description")) || sanitizeText(getString(args, "task"))]
++					.filter(Boolean)
++					.join(" · ") || sanitizeText(getString(args, "prompt")),
++				MAX_SUMMARY_COLUMNS,
++			);
+ 		default:
+ 			return "";
+ 	}

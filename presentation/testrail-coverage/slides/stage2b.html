@@ -1,0 +1,20 @@
+<section id="stage2b" class="alt has-abbr">
+<div class="head">
+<p class="eyebrow">СТАДИЯ 2 · КЕЙСЫ И ТЕСТЫ УЖЕ ЕСТЬ, НО НЕ СВЯЗАНЫ</p>
+<h2>Старые кейсы и тесты: связываем без дублей</h2>
+</div>
+<table class="steps compact">
+<tr><th></th><th>КТО</th><th>ЧТО ДЕЛАЕТ</th><th>ЧТО ПОЛУЧАЕТСЯ</th></tr>
+<tr><td class="n">1</td><td class="w"><span class="tag t-agent">agent-qa · дизайн</span></td><td><b>Находит существующий кейс</b> в TestRail → REUSE или UPDATE вместо нового. Меток в коде нет — «не оценено»</td><td class="a">Старый C-id, без дубля</td></tr>
+<tr><td class="n">2</td><td class="w"><span class="tag t-agent">agent-planner</span></td><td>Обещание <code>unassessed</code>; <b>в объём среза входит поиск старых тестов</b></td><td class="a">«Покрытие кейсов» в плане</td></tr>
+<tr class="gate-row"><td class="n">3</td><td class="w"><span class="tag t-gate">Гейт 2</span> QA, разработчик</td><td>Согласуют план по покрытию кейсов тестами</td><td class="a">План согласован</td></tr>
+<tr><td class="n">4</td><td class="w"><span class="tag t-agent">agent-qa · выгрузка</span></td><td>Кейс не создаёт — <b>дописывает ключ среза в References</b>, старые ключи остаются</td><td class="a">Кейс знает новую задачу</td></tr>
+<tr><td class="n">5</td><td class="w"><span class="tag t-agent">agent-solution-architect</span> или <span class="tag t-agent">agent-tester</span></td><td><b>Ищет старые тесты на шаги кейса</b> — по endpoint’у и проверяемому поведению</td><td class="a">Какие шаги уже закрыты</td></tr>
+<tr><td class="n">6</td><td class="w"><span class="tag t-agent">agent-tester</span></td><td><b>Ставит метку на старые тесты</b> (<code>origin: existing</code>); новые тесты — только на непокрытые шаги</td><td class="a">Связь без дублей</td></tr>
+<tr><td class="n">7</td><td class="w"><span class="tag t-agent">agent-reviewer</span></td><td>Метка стоит только там, где старый тест реально проверяет шаг кейса</td><td class="a">Честная связь</td></tr>
+<tr><td class="n">8</td><td class="w"><span class="tag t-agent">agent-tester</span></td><td>Матрица по факту: «не оценено» → полностью / частично / нет</td><td class="a">Кейс оценён</td></tr>
+</table>
+<p class="small">Жирным — отличия от новой функциональности. Кейсы, которые задача не трогает, остаются «не оценено».</p>
+<p class="abbr"><b>REUSE / UPDATE</b> — переиспользовать / дополнить существующий кейс · <b>unassessed</b> — «не оценено»: покрытие кейса ещё никто не смотрел · <b>References</b> — поле кейса TestRail со ссылками на задачи Jira · <b>endpoint</b> — адрес метода API · <b>origin: existing</b> — в матрице: старый тест, метку поставили в этой задаче</p>
+<aside>Теперь частый случай: проект живёт давно, в TestRail сотни кейсов, в коде сотни тестов, но друг о друге они ничего не знают. Отличия от новой функциональности выделены жирным. agent-qa не пишет новый кейс, а находит старый и переиспользует или дополняет его; пока меток в коде нет, его покрытие «не оценено». agent-planner закладывает в объём среза поиск старых тестов. При выгрузке кейс не создаётся — к нему дописывается ключ новой задачи. На стадии разработки сначала ищем старые тесты, которые уже проверяют шаги кейса, и ставим на них метку; новые тесты пишем только на то, что не закрыто. agent-reviewer следит, чтобы метка стояла честно. В итоге кейс из «не оценено» получает реальный статус — и так связи растут там, где идёт работа.</aside>
+</section>

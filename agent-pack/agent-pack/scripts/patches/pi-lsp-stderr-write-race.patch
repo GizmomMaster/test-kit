@@ -1,0 +1,15 @@
+diff --git a/node_modules/@ian-pascoe/pi-lsp/src/lsp-server-client.ts b/node_modules/@ian-pascoe/pi-lsp/src/lsp-server-client.ts
+--- a/node_modules/@ian-pascoe/pi-lsp/src/lsp-server-client.ts
++++ b/node_modules/@ian-pascoe/pi-lsp/src/lsp-server-client.ts
+@@ -907,6 +907,10 @@
+       this.stderrTail = appendTail(this.stderrTail, chunk);
+       const snapshot = this.stderrTail;
+       this.stderrWrite = this.stderrWrite.then(() =>
+         writeFile(this.stderrPath, snapshot, { mode: 0o600 }),
+-      );
++      ).catch(() => undefined);
++      // agent-pack: stderr tail is best-effort diagnostics — the pool removes the stderr
++      // directory at release (child finalization); a trailing server stderr chunk then
++      // hits a deleted path (ENOENT) and an unguarded rejection here kills the child
++      // runner before it writes its final result (11+ child-run kills 2026-11-05/06).
+     });

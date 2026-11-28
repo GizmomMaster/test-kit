@@ -1,0 +1,48 @@
+diff --git a/node_modules/pi-atelier-sidebar-only/src/sidebar.ts b/node_modules/pi-atelier-sidebar-only/src/sidebar.ts
+index e004054..e083cb7 100644
+--- a/node_modules/pi-atelier-sidebar-only/src/sidebar.ts
++++ b/node_modules/pi-atelier-sidebar-only/src/sidebar.ts
+@@ -185,6 +185,13 @@ function panelRows(
+ 	const safeWidth = Math.max(4, Math.trunc(width));
+ 	const innerWidth = Math.max(0, safeWidth - 4);
+ 	const safeTitle = sanitizeSidebarPanelText(title, SIDEBAR_PANEL_MAX_TITLE_CHARS).toUpperCase();
++	// agent-pack patch: title starting with "!" = frameless panel, rows rendered
++	// as-is and centered as a block (offset from the widest row).
++	if (safeTitle.startsWith("!")) {
++		const maxW = rows.reduce((m, r) => Math.max(m, visibleWidth(r)), 0);
++		const pad = " ".repeat(Math.max(0, Math.floor((safeWidth - maxW) / 2)));
++		return rows.map((row) => pad + row);
++	}
+ 	const crownPrefix = `╭─ ${jewel} `;
+ 	const crownFill = "─".repeat(
+ 		Math.max(0, safeWidth - visibleWidth(crownPrefix) - visibleWidth(safeTitle) - 2),
+@@ -685,15 +692,24 @@ function panelIdForTitle(title: string): string | undefined {
+ }
+ 
+ function contributedRows(panel: SidebarPanelData, palette: AtelierPalette): string[] {
++	// agent-pack patch: frameless panels ("!"-prefixed title) keep raw row text
++	// (sanitize collapses whitespace runs and would destroy ASCII art).
++	const frameless = sanitizeSidebarPanelText(panel.title, SIDEBAR_PANEL_MAX_TITLE_CHARS)
++		.toUpperCase()
++		.startsWith("!");
+ 	const rows = panel.rows.slice(0, SIDEBAR_PANEL_MAX_ROWS).map((row) => {
+-		const text = sanitizeSidebarPanelText(
+-			typeof row === "string" ? row : row.text,
+-			SIDEBAR_PANEL_MAX_ROW_CHARS,
+-		);
++		const text = frameless
++			? (typeof row === "string" ? row : row.text)
++			: sanitizeSidebarPanelText(
++					typeof row === "string" ? row : row.text,
++					SIDEBAR_PANEL_MAX_ROW_CHARS,
++				);
+ 		const role = typeof row === "string" ? panel.role : (row.role ?? panel.role);
+ 		return palette.paint((role ?? "primary") as SidebarPanelRole, text);
+ 	});
+-	return rows.filter((row) => visibleWidth(row) > 0);
++	// agent-pack patch: frameless panels keep blank spacer rows (visibleWidth
++	// filter would strip them and collapse the gap after the logo art).
++	return frameless ? rows : rows.filter((row) => visibleWidth(row) > 0);
+ }
+ 
+ function durationForTool(tool: ToolActivity, now: number): string {

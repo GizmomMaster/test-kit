@@ -1,0 +1,56 @@
+diff --git a/node_modules/pi-atelier-sidebar-only/extensions/index.ts b/node_modules/pi-atelier-sidebar-only/extensions/index.ts
+index 8e1ff4a..4a3f4af 100644
+--- a/node_modules/pi-atelier-sidebar-only/extensions/index.ts
++++ b/node_modules/pi-atelier-sidebar-only/extensions/index.ts
+@@ -732,6 +732,51 @@ export default function atelierExtension(
+ 	pi.events.on("subagents:completed", (data: unknown) => settleSubagent(data, "done"));
+ 	pi.events.on("subagents:failed", (data: unknown) => settleSubagent(data, "failed"));
+ 
++	// agent-pack patch: nicobailon pi-subagents (0.76+) emits subagent:async-* —
++	// map onto the same panel entries (tintinweb subagents:* is gone). Payload:
++	// async-started {id, agent, agents, chain, task, goal, cwd}; async-complete
++	// adds {summary, success, results} (спайк факт #11). pi-subagents redacts
++	// task/goal to "[prompt redacted]" in event payloads (privacy) — the marker
++	// is not a label: treat it as no-description and prefer the workflow chain.
++	const subagentMeaningful = (value: string): string =>
++		value && value !== "[prompt redacted]" ? value : "";
++	const subagentChain = (data: unknown): string => {
++		const chain = (data as Record<string, unknown> | null)?.["chain"];
++		return Array.isArray(chain)
++			? chain.filter((step): step is string => typeof step === "string").join("→")
++			: "";
++	};
++	pi.events.on("subagent:async-started", (data: unknown) => {
++		const id = subagentText(data, "id");
++		if (!id) return;
++		liveSubagents.set(id, {
++			id,
++			type: subagentChain(data) || subagentText(data, "agent") || "subagent",
++			description: subagentMeaningful(subagentText(data, "task"))
++				|| subagentMeaningful(subagentText(data, "goal")),
++			startedAt: Date.now(),
++			status: "running",
++		});
++		lastSubagent = undefined;
++		activeSession?.sidebar.requestRender();
++	});
++	pi.events.on("subagent:async-complete", (data: unknown) => {
++		const id = subagentText(data, "id");
++		if (!id) return;
++		const prev = liveSubagents.get(id);
++		const startedAt = prev?.startedAt;
++		const ok = (data as Record<string, unknown> | null)?.["success"] === true;
++		settleSubagent(
++			{
++				id,
++				type: prev?.type || subagentText(data, "agent") || "subagent",
++				description: subagentMeaningful(subagentText(data, "task")) || prev?.description || "",
++				durationMs: startedAt !== undefined ? Date.now() - startedAt : undefined,
++			},
++			ok ? "done" : "failed",
++		);
++	});
++
+ 	pi.on("session_start", async (_event, ctx) => {
+ 		// agent-pack patch: sub-agent lines belong to the current run — drop leftovers.
+ 		liveSubagents.clear();

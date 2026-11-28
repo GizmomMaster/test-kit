@@ -1,0 +1,193 @@
+--- a/node_modules/pi-atelier-sidebar-only/src/sidebar.ts
++++ b/node_modules/pi-atelier-sidebar-only/src/sidebar.ts
+@@ -85,6 +85,19 @@
+ 	runActivity?: RunActivitySnapshot;
+ 	todos?: readonly NormalizedTodo[];
+ 	sidebarPanels?: readonly SidebarPanelData[];
++	// agent-pack patch: live sub-agents for the AGENT panel (pi-subagents events).
++	subagents?: readonly SubagentActivity[];
++	lastSubagent?: SubagentActivity;
++}
++
++// agent-pack patch: one sub-agent line in the AGENT panel.
++export interface SubagentActivity {
++	id: string;
++	type: string;
++	description: string;
++	startedAt: number;
++	status: "running" | "done" | "failed";
++	durationMs?: number;
+ }
+ 
+ export interface SidebarSnapshot extends AtelierState {
+@@ -102,6 +115,9 @@
+ 	sidebarPanels?: readonly SidebarPanelData[];
+ 	// agent-pack patch: active primary-agent name for the AGENT panel.
+ 	primaryAgent?: string;
++	// agent-pack patch: live sub-agents for the AGENT panel.
++	subagents?: readonly SubagentActivity[];
++	lastSubagent?: SubagentActivity;
+ }
+ 
+ function workspacePulseData(pulse: WorkspacePulseState): WorkspacePulseData | undefined {
+@@ -151,6 +167,8 @@
+ 		todos: input.todos ?? [],
+ 		sidebarPanels: input.sidebarPanels ?? [],
+ 		...(primaryAgent ? { primaryAgent } : {}),
++		...(input.subagents?.length ? { subagents: input.subagents } : {}),
++		...(input.lastSubagent ? { lastSubagent: input.lastSubagent } : {}),
+ 	};
+ }
+ 
+@@ -268,6 +286,48 @@
+ 	return "●";
+ }
+ 
++// agent-pack patch: live sub-agent lines under the AGENT metadata — running
++// agents first (max 2, then a "+N" marker); when idle, the most recent finished
++// agent as a ready/error line. Data comes from pi-subagents events
++// (subagents:started/completed/failed), collected in extensions/index.ts.
++const MAX_SUBAGENT_ROWS = 2;
++
++function subagentCell(agent: SubagentActivity): string {
++	const label = [agent.type.toLowerCase(), truncateToWidth(sanitize(agent.description), 40)]
++		.filter(Boolean)
++		.join(" · ");
++	return label || agent.id;
++}
++
++function subagentRows(
++	snapshot: SidebarSnapshot,
++	contentWidth: number,
++	palette: AtelierPalette,
++	maxRows = MAX_SUBAGENT_ROWS,
++): string[] {
++	const rows: string[] = [];
++	const running = (snapshot.subagents ?? []).slice(0, maxRows);
++	const now = Date.now();
++	for (const agent of running) {
++		const elapsed = formatDuration(Math.max(0, now - agent.startedAt));
++		const text = truncateToWidth(`▸ ${subagentCell(agent)} ${elapsed}`, contentWidth);
++		rows.push(palette.paint("working", text));
++	}
++	const total = (snapshot.subagents ?? []).length;
++	if (total > running.length) {
++		rows.push(palette.paint("working", `+${total - running.length}`));
++	}
++	if (rows.length === 0 && snapshot.lastSubagent) {
++		const agent = snapshot.lastSubagent;
++		const duration = agent.durationMs !== undefined ? formatDuration(agent.durationMs) : "";
++		const symbol = agent.status === "failed" ? "✗" : "✓";
++		const role: PaletteRole = agent.status === "failed" ? "error" : "ready";
++		const text = truncateToWidth(`${symbol} ${subagentCell(agent)} ${duration}`.trimEnd(), contentWidth);
++		rows.push(palette.paint(role, text));
++	}
++	return rows;
++}
++
+ function agentRows(
+ 	snapshot: SidebarSnapshot,
+ 	layout: SidebarLayout,
+@@ -308,6 +368,9 @@
+ 		if (provider) rows.push(provider);
+ 		const secondary = [agentCell, thinking, access].filter(Boolean);
+ 		if (secondary.length > 0) rows.push(secondary.join(separator));
++		// agent-pack patch: one sub-agent line in compact layout.
++		const compactSubagents = subagentRows(snapshot, contentWidth, palette, 1);
++		if (compactSubagents.length > 0) rows.push(compactSubagents[0]!);
+ 		return rows;
+ 	}
+ 
+@@ -315,6 +378,8 @@
+ 	return [
+ 		spacedRow(status, model, contentWidth),
+ 		metadata.length > 0 ? metadata.join(separator) : palette.paint("dim", "—"),
++		// agent-pack patch: live sub-agent lines under the AGENT metadata.
++		...subagentRows(snapshot, contentWidth, palette),
+ 	];
+ }
+ 
+--- a/node_modules/pi-atelier-sidebar-only/extensions/index.ts
++++ b/node_modules/pi-atelier-sidebar-only/extensions/index.ts
+@@ -31,6 +31,7 @@
+ 	createSidebarController,
+ 	type SidebarController,
+ 	type SidebarSnapshot,
++	type SubagentActivity,
+ } from "../src/sidebar.js";
+ import {
+ 	BUILTIN_SIDEBAR_PANEL_IDS,
+@@ -273,6 +274,7 @@
+ 				extensionStatuses: [],
+ 				todos: [],
+ 				sidebarPanels: [],
++				subagents: [],
+ 			});
+ 		}
+ 		const { ctx, panelRegistry, runActivity, runtime } = targetSession;
+@@ -292,6 +294,9 @@
+ 			runActivity: runActivity.getSnapshot(),
+ 			todos: targetSession.todos,
+ 			sidebarPanels: panelRegistry.getAvailable(),
++			// agent-pack patch: live sub-agents for the AGENT panel.
++			subagents: Array.from(liveSubagents.values()),
++			...(lastSubagent ? { lastSubagent } : {}),
+ 		});
+ 	}
+ 
+@@ -682,7 +687,55 @@
+ 		},
+ 	});
+ 
++	// agent-pack patch: live sub-agents for the AGENT panel. pi-subagents emits
++	// subagents:started/completed/failed on the session event bus for top-level
++	// agents; nested (owned) agents are intentionally excluded by the emitter.
++	const liveSubagents = new Map<string, SubagentActivity>();
++	let lastSubagent: SubagentActivity | undefined;
++	const subagentText = (data: unknown, key: string): string => {
++		const value = (data as Record<string, unknown> | null)?.[key];
++		return typeof value === "string" ? value : "";
++	};
++	const subagentDuration = (data: unknown): number | undefined => {
++		const value = (data as Record<string, unknown> | null)?.["durationMs"];
++		return typeof value === "number" && Number.isFinite(value) ? value : undefined;
++	};
++	pi.events.on("subagents:started", (data: unknown) => {
++		const id = subagentText(data, "id");
++		if (!id) return;
++		liveSubagents.set(id, {
++			id,
++			type: subagentText(data, "type") || "agent",
++			description: subagentText(data, "description"),
++			startedAt: Date.now(),
++			status: "running",
++		});
++		lastSubagent = undefined;
++		activeSession?.sidebar.requestRender();
++	});
++	const settleSubagent = (data: unknown, status: "done" | "failed"): void => {
++		const id = subagentText(data, "id");
++		if (!id) return;
++		const prev = liveSubagents.get(id);
++		liveSubagents.delete(id);
++		const durationMs = subagentDuration(data);
++		lastSubagent = {
++			id,
++			type: subagentText(data, "type") || prev?.type || "agent",
++			description: subagentText(data, "description") || prev?.description || "",
++			startedAt: prev?.startedAt ?? Date.now(),
++			status,
++			...(durationMs !== undefined ? { durationMs } : {}),
++		};
++		activeSession?.sidebar.requestRender();
++	};
++	pi.events.on("subagents:completed", (data: unknown) => settleSubagent(data, "done"));
++	pi.events.on("subagents:failed", (data: unknown) => settleSubagent(data, "failed"));
++
+ 	pi.on("session_start", async (_event, ctx) => {
++		// agent-pack patch: sub-agent lines belong to the current run — drop leftovers.
++		liveSubagents.clear();
++		lastSubagent = undefined;
+ 		const initializationContext = ctx;
+ 		if (initializationContext.mode !== "tui") {
+ 			startLifecycleGeneration(undefined);

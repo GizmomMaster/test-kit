@@ -1,0 +1,23 @@
+diff --git a/node_modules/pi-atelier-sidebar-only/src/sidebar-panels.ts b/node_modules/pi-atelier-sidebar-only/src/sidebar-panels.ts
+index b52e84a..9d83204 100644
+--- a/node_modules/pi-atelier-sidebar-only/src/sidebar-panels.ts
++++ b/node_modules/pi-atelier-sidebar-only/src/sidebar-panels.ts
+@@ -309,6 +309,9 @@ function sanitizeContribution(value: unknown): SanitizedSidebarPanelContribution
+ 	)
+ 		return undefined;
+ 	const rows: SidebarPanelRow[] = [];
++	// agent-pack patch: "!"-prefixed title = frameless panel; keep raw row text
++	// (sanitizeSidebarPanelText collapses whitespace runs and destroys ASCII art).
++	const frameless = value.title.startsWith("!");
+ 	for (const row of value.rows) {
+ 		const text =
+ 			typeof row === "string" ? row : isRecord(row) && typeof row.text === "string" ? row.text : undefined;
+@@ -319,7 +322,7 @@ function sanitizeContribution(value: unknown): SanitizedSidebarPanelContribution
+ 		)
+ 			return undefined;
+ 		rows.push({
+-			text: sanitizeSidebarPanelText(text, SIDEBAR_PANEL_MAX_ROW_CHARS),
++			text: frameless ? text : sanitizeSidebarPanelText(text, SIDEBAR_PANEL_MAX_ROW_CHARS),
+ 			...(isRecord(row) && isSidebarPanelRole(row.role) ? { role: row.role } : {}),
+ 		});
+ 	}

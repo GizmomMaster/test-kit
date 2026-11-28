@@ -1,0 +1,116 @@
+{
+  // Референс-шаблон настроек Kilo (БЕЗ секретов).
+  // Секреты/токены (ABDT_GITLAB_TOKEN, apiKey провайдеров и т.п.) живут в
+  // ~/.config/kilo/.env (gitignored, на машину) и подгружаются harness'ом;
+  // в этот файл секреты НЕ кладутся.
+  //
+  // Установка: скопировать в ~/.config/kilo/kilo.jsonc (merge с локальными правками).
+  //
+  // Минимум для чистого kilo: провайдер+модели (ниже) и ОДНА из двух строк
+  // "plugin" — локальный клон или git. Всё пак-принадлежащее инжектит
+  // Kilo-плагин при старте сессии: агенты и команды, скиллы (линк
+  // <config-dir>/skills), mcp.microsoft-learn + mcp.abdt-mcp (корпоративная
+  // LLM-wiki по MCP; TLS-требование env — см. KILO-PLUGIN.md «База знаний
+  // и TLS»), instructions на wiki-мандат пака
+  // (~/.agent-pack/refs/wiki-mandate.md), lsp.csharp, подавление встроенных
+  // агентов kilo general/orchestrator, external_directory (~/.agent-pack/**,
+  // <pack>/**, каталог конфига, клон wiki — только при его наличии,
+  // контрибьюторам) и скалярные permission.question/lsp = "allow"
+  // (всё set-if-absent — значения пользователя сильнее). Инжекты живут в
+  // памяти сессии, kilo.jsonc плагин не пишет. См. KILO-PLUGIN.md.
+  //
+  // Раскомментируйте ОДНУ из двух строк "plugin":
+  //
+  // "plugin": ["file:///C:/tools/agent-pack/dist/kilo/plugin/agent-pack"],
+  // "plugin": ["git:gitlab.akbars.tech/sharedprojects/abdt.llm.agentpack.git@v2026.10.16#dist/kilo/plugin/agent-pack"],
+  //
+  // Оба способа одновременно подключать нельзя (двойная инжекция агентов).
+  //
+  // Примечание про lsp: инструмент `lsp` в Kilo experimental — нужна env
+  // KILO_EXPERIMENTAL_LSP_TOOL=true, задаваемая в системном окружении (Kilo не
+  // читает ~/.config/kilo/.env в окружение процесса):
+  //   setx KILO_EXPERIMENTAL_LSP_TOOL true
+  // Сам roslyn-language-server ставится отдельно: dotnet tool install
+  // roslyn-language-server. Запись lsp.csharp в конфиг инжектит плагин
+  // (set-if-absent) — здесь её дублировать не нужно. Kilo запускает команду
+  // через cross-spawn, который на Windows сам находит .cmd-шим из
+  // ~/.dotnet/tools — НЕ добавляйте обёртку cmd /c (она ломает stdio JSON-RPC).
+  //
+  // bash сознательно не инжектится плагином: primary-агенты пака (code/teamlead)
+  // несут собственный bash-permission. Глобальное разрешение вне пак-агентов —
+  // осознанный выбор пользователя (раскомментируйте при желании):
+  //
+  // "permission": { "bash": "allow" },
+  //
+  // Опциональные предпочтения (плагином не инжектятся), пример:
+  //
+  // "compaction": { "auto": true, "reserved": 12288, "prune": true, "preserve_recent_tokens": 16384, "tail_turns": 3 },
+  // "share": "auto",
+  "$schema": "https://app.kilo.ai/config.json",
+  "provider": {
+    "llama-server": {
+      "name": "llama-server",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "timeout": 600000
+      },
+      "models": {
+        "omnicoder": {
+          "name": "omnicoder",
+          "limit": {
+            "context": 65536,
+            "output": 4096
+          }
+        },
+        "qwen3.6": {
+          "name": "qwen3.6",
+          "limit": {
+            "context": 131072,
+            "output": 8192
+          }
+        }
+      }
+    },
+    "abdt-all": {
+      "name": "abdt-all",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://aibars.akbars.tech/v1/"
+      },
+      "models": {
+        "qwen400b": {
+          "name": "qwen400b",
+          "reasoning": true
+        },
+        "qwen27bx4": {
+          "name": "qwen27bx4",
+          "limit": {
+            "context": 200000,
+            "output": 8192
+          },
+          "reasoning": true
+        },
+        "glm52": {
+          "name": "glm52",
+          "limit": {
+            "context": 300000,
+            "output": 32768
+          },
+          "reasoning": true
+        },
+        "ds4-flash": {
+          "name": "ds4-flash",
+          "limit": {
+            "context": 200000,
+            "output": 32768
+          },
+          "reasoning": true
+        },
+        "qwen120b": {
+          "name": "qwen120b"
+        }
+      }
+    }
+  }
+}

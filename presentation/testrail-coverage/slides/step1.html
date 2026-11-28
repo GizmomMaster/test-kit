@@ -1,0 +1,34 @@
+<section id="step1" class="alt has-abbr">
+<div class="head">
+<p class="eyebrow">ШАГ 1 · КЕЙСЫ НА СТАДИИ 1</p>
+<h2>agent-qa пишет кейс по критерию приёмки</h2>
+</div>
+<div class="row" style="gap:28px">
+<div style="width:540px;display:flex;flex-direction:column;gap:20px">
+<div class="panel">
+<p class="ph">ВХОД · BRD ЭПИКА PRJ-4800</p>
+<p class="pt">AC-002</p>
+<p class="pm" style="color:var(--ink);font-size:23px">При создании документа с невалидным ИНН (пусто, не 10 и не 12 цифр) API возвращает 400 и текст ошибки по полю <span class="mono">inn</span></p>
+</div>
+<div class="panel">
+<p class="ph">ЧТО ДЕЛАЕТ AGENT-QA</p>
+<p class="pm">1. Ищет похожие кейсы в TestRail (только чтение) — нашёл бы, переиспользовал<br>2. Пишет черновик «чёрным ящиком»: ожидания — из требований, не из кода<br>3. Сохраняет в <span class="mono">docs/tests/PRJ-4800/test-cases.md</span></p>
+</div>
+<div class="who-line"><span class="tag t-agent">agent-qa</span> пишет · <span class="tag t-human">QA</span> проверяет на Гейте 2</div>
+</div>
+<div class="panel grow">
+<div class="row" style="justify-content:space-between;align-items:center"><p class="ph">ЧЕРНОВИК КЕЙСА</p><p class="st part">TC-02 → после выгрузки C40214</p></div>
+<p class="pt">Проверка создания документа — невалидный ИНН (AC-002)</p>
+<div class="kv"><span>Тип: API</span><span>Приоритет: High</span><span>Оценка: 10m</span><span>References: ключ среза</span></div>
+<p class="pm"><b>Предусловия:</b> 1. Стенд доступен (BASE URL) · 2. Токен пользователя с правом создания документов</p>
+<table class="mini">
+<tr><th>#</th><th>ДЕЙСТВИЕ</th><th>ОЖИДАЕМЫЙ РЕЗУЛЬТАТ</th></tr>
+<tr><td class="n">1</td><td><span class="mono">POST /api/v1/documents</span>, в теле <span class="mono">inn: ""</span></td><td>400, <span class="mono">errors.inn</span> = «ИНН обязателен»</td></tr>
+<tr><td class="n">2</td><td>То же, <span class="mono">inn</span> из 11 цифр</td><td>400, «ИНН должен содержать 10 или 12 цифр»</td></tr>
+<tr><td class="n">3</td><td>То же, <span class="mono">inn</span> из 13 цифр</td><td>400, «ИНН должен содержать 10 или 12 цифр»</td></tr>
+</table>
+</div>
+</div>
+<p class="abbr"><b>AC-002</b> — критерий приёмки №2 из BRD · <b>BRD</b> — документ бизнес-требований · <b>TC-02</b> — временный номер черновика (Test Case) до выгрузки в TestRail · <b>C40214</b> — постоянный номер кейса в TestRail (C-id) · <b>API</b> — программный интерфейс сервиса · <b>ИНН</b> — идентификационный номер налогоплательщика · <b>BASE URL</b> — адрес стенда</p>
+<aside>Первый шаг на примере. На входе — критерий приёмки из BRD: при невалидном ИНН API отвечает 400. agent-qa сначала ищет похожие кейсы в TestRail, чтобы не плодить дубли. Не нашёл — пишет черновик с временным номером TC-02: предусловия и три шага «действие → ожидание». Ожидания берутся только из требований — agent-qa кода не смотрит. Черновик лежит в репозитории, QA проверяет его на втором гейте. В TestRail он попадёт позже, когда в Jira появится подзадача, и получит постоянный номер — C40214.</aside>
+</section>
