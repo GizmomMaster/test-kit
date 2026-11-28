@@ -1,0 +1,100 @@
+diff --git a/node_modules/pi-atelier-sidebar-only/src/sidebar.ts b/node_modules/pi-atelier-sidebar-only/src/sidebar.ts
+index e083cb7..3e51566 100644
+--- a/node_modules/pi-atelier-sidebar-only/src/sidebar.ts
++++ b/node_modules/pi-atelier-sidebar-only/src/sidebar.ts
+@@ -1,6 +1,9 @@
++import { readFileSync, statSync } from "node:fs";
+ import { homedir } from "node:os";
+-import { basename } from "node:path";
++import { basename, join, resolve } from "node:path";
+ import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
++// agent-pack patch: getAgentDir() resolves ~/.pi/agent (honors PI_CODING_AGENT_DIR).
++import { getAgentDir } from "@earendil-works/pi-coding-agent";
+ import { type Component, type OverlayHandle, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+ import type { ThemeLike } from "./footer.js";
+ import { aggregateMetrics, formatTokens } from "./metrics.js";
+@@ -97,15 +100,55 @@ export interface SidebarSnapshot extends AtelierState {
+ 	runActivity: RunActivitySnapshot;
+ 	todos: readonly NormalizedTodo[];
+ 	sidebarPanels?: readonly SidebarPanelData[];
++	// agent-pack patch: active primary-agent name for the AGENT panel.
++	primaryAgent?: string;
+ }
+ 
+ function workspacePulseData(pulse: WorkspacePulseState): WorkspacePulseData | undefined {
+ 	return "data" in pulse ? pulse.data : undefined;
+ }
+ 
++// agent-pack patch: active primary-agent name for the AGENT panel. Source:
++// ~/.pi/agent/primary-agent.active.json — { <cwdKey>: "<name>" }, written by
++// the agent-pack primary-agent extension on every resolution (session_start,
++// /agent switch), so it covers the per-project pin, auto mode (defaultAgent)
++// and one-shot --agent runs alike. Key = absolute forward-slash cwd,
++// lowercased on win32 — the same algorithm as primary-agent/state.ts cwdKey().
++// Cached by mtime+size — renderSidebarLines runs several times per second.
++let primaryAgentCache: { mtimeMs: number; size: number; map: Record<string, string> | null } | null = null;
++function readPrimaryAgentName(cwd: string): string | null {
++	try {
++		const file = join(getAgentDir(), "primary-agent.active.json");
++		const st = statSync(file);
++		if (!primaryAgentCache || primaryAgentCache.mtimeMs !== st.mtimeMs || primaryAgentCache.size !== st.size) {
++			let map: Record<string, string> | null = null;
++			try {
++				const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
++				if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
++					map = {};
++					for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
++						if (typeof v === "string" && v.trim() && k.trim()) map[k] = v;
++					}
++				}
++			} catch {
++				map = null; // corrupt file — treat as absent
++			}
++			primaryAgentCache = { mtimeMs: st.mtimeMs, size: st.size, map };
++		}
++		if (!primaryAgentCache.map) return null;
++		const abs = resolve(cwd).replace(/\\/g, "/");
++		const key = process.platform === "win32" ? abs.toLowerCase() : abs;
++		return primaryAgentCache.map[key] ?? null;
++	} catch {
++		return null; // missing file / IO error — panel stays as-is
++	}
++}
++
+ export function buildSidebarSnapshot(input: SidebarSnapshotInput): SidebarSnapshot {
+ 	const pulseData = workspacePulseData(input.state.workspacePulse);
+ 	const projectName = basename(pulseData?.root ?? input.cwd) || pulseData?.root || input.cwd;
++	// agent-pack patch: capture the primary-agent name at snapshot time.
++	const primaryAgent = readPrimaryAgentName(input.cwd);
+ 	return {
+ 		...input.state,
+ 		projectName,
+@@ -123,6 +166,7 @@ export function buildSidebarSnapshot(input: SidebarSnapshotInput): SidebarSnapsh
+ 		runActivity: input.runActivity ?? EMPTY_RUN_ACTIVITY,
+ 		todos: input.todos ?? [],
+ 		sidebarPanels: input.sidebarPanels ?? [],
++		...(primaryAgent ? { primaryAgent } : {}),
+ 	};
+ }
+ 
+@@ -272,16 +316,18 @@ function agentRows(
+ 				)
+ 			: "";
+ 	const separator = ` ${palette.paint("dim", "·")} `;
++	// agent-pack patch: active primary-agent name leads the metadata row(s).
++	const agentCell = snapshot.primaryAgent ? palette.paint("accent", display(snapshot.primaryAgent).toUpperCase()) : "";
+ 
+ 	if (layout.compact) {
+ 		const rows = [status, model];
+ 		if (provider) rows.push(provider);
+-		const secondary = [thinking, access].filter(Boolean);
++		const secondary = [agentCell, thinking, access].filter(Boolean);
+ 		if (secondary.length > 0) rows.push(secondary.join(separator));
+ 		return rows;
+ 	}
+ 
+-	const metadata = [provider, thinking, access].filter(Boolean);
++	const metadata = [agentCell, provider, thinking, access].filter(Boolean);
+ 	return [
+ 		spacedRow(status, model, contentWidth),
+ 		metadata.length > 0 ? metadata.join(separator) : palette.paint("dim", "—"),

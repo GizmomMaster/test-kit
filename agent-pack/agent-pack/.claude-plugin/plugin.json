@@ -1,0 +1,59 @@
+{
+  "name": "agent-pack",
+  "description": ".NET агенты/скиллы/команды (ABDT): AI SDLC-конвейер, скиллы домена, команды сборки/тестирования",
+  "version": "0.1.0",
+  "author": {
+    "name": "ABDT LLM Platform",
+    "url": "https://gitlab.akbars.tech/sharedprojects/abdt.llm.agentpack"
+  },
+  "agents": [
+    "./dist/claude/agents/analyst.md",
+    "./dist/claude/agents/ask.md",
+    "./dist/claude/agents/code.md",
+    "./dist/claude/agents/coder.md",
+    "./dist/claude/agents/debug.md",
+    "./dist/claude/agents/evidence-fact-auditor.md",
+    "./dist/claude/agents/explore.md",
+    "./dist/claude/agents/hallucination-integrity-auditor.md",
+    "./dist/claude/agents/harness-optimizer.md",
+    "./dist/claude/agents/planner.md",
+    "./dist/claude/agents/qa.md",
+    "./dist/claude/agents/requirements-consistency-auditor.md",
+    "./dist/claude/agents/reviewer.md",
+    "./dist/claude/agents/solution-architect.md",
+    "./dist/claude/agents/spec-auditor.md",
+    "./dist/claude/agents/teamlead.md",
+    "./dist/claude/agents/tech-writer.md",
+    "./dist/claude/agents/template-scaffolder.md",
+    "./dist/claude/agents/tester.md"
+  ],
+  "commands": [
+    "./dist/claude/commands/build-template.md",
+    "./dist/claude/commands/build.md",
+    "./dist/claude/commands/create-project.md",
+    "./dist/claude/commands/debug.md",
+    "./dist/claude/commands/ingest-pr.md",
+    "./dist/claude/commands/ingest-source.md",
+    "./dist/claude/commands/init-wiki.md",
+    "./dist/claude/commands/lint-wiki.md",
+    "./dist/claude/commands/modify-template.md",
+    "./dist/claude/commands/optimize-harness.md",
+    "./dist/claude/commands/run.md",
+    "./dist/claude/commands/task-start.md",
+    "./dist/claude/commands/test-template.md",
+    "./dist/claude/commands/test.md"
+  ],
+  "skills": [
+    "./skills"
+  ],
+  "mcpServers": {
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "abdt-mcp": {
+      "type": "http",
+      "url": "https://llm-mcp-server-back.dev.akbars.ru/mcp"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# node_modules — ставится npm install (зависимости pi-пакета: сайдбар, mcp-adapter, lsp)
+node_modules/
+
+# локальные артефакты
+*.log
+.deps-installing   # маркер-лок фоновой установки зависимостей (deps-guard)
+
+# рабочие материалы разработки (планы, отчёты, исторические спайки) — в репо не входят
+archive/
+/docs/
+# артефакты делегаций pi-subagents (nicobailon) в проектах
+.pi/subagents/

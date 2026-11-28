@@ -1,0 +1,21 @@
+{
+  "analyst": 13677,
+  "ask": 2152,
+  "code": 4492,
+  "coder": 4116,
+  "debug": 2210,
+  "evidence-fact-auditor": 2268,
+  "explore": 6213,
+  "harness-optimizer": 9286,
+  "hallucination-integrity-auditor": 1564,
+  "planner": 12627,
+  "qa": 8120,
+  "requirements-consistency-auditor": 1505,
+  "reviewer": 3561,
+  "solution-architect": 7852,
+  "teamlead": 15223,
+  "tech-writer": 9567,
+  "template-scaffolder": 3106,
+  "tester": 3133,
+  "spec-auditor": 3682
+}

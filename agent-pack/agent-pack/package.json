@@ -1,0 +1,66 @@
+{
+  "name": "abdt-llm-agentpack",
+  "version": "0.1.0",
+  "description": "agent-pack: .NET агенты/скилы/команды для pi (а также Claude Code и Kilo). Единый pi-пакет: расширения-раннер, инструменты, авто-настройка провайдера aibars.",
+  "private": true,
+  "piCompat": ">=1.2.0",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "agent",
+    "skills",
+    "dotnet"
+  ],
+  "scripts": {
+    "preinstall": "node scripts/check-pi-version.js",
+    "postinstall": "node scripts/apply-patches.js && node scripts/setup-mcp.js && node scripts/setup-subagents.js && node scripts/setup-instructions.js"
+  },
+  "dependencies": {
+    "@ian-pascoe/pi-lsp": "0.15.5",
+    "@juicesharp/rpiv-ask-user-question": "2.15.0",
+    "@juicesharp/rpiv-todo": "2.15.0",
+    "pi-atelier-sidebar-only": "0.10.0-sidebar.2",
+    "pi-subagents": "0.88.0"
+  },
+  "bundledDependencies": [
+    "pi-atelier-sidebar-only",
+    "@ian-pascoe/pi-lsp",
+    "@juicesharp/rpiv-todo",
+    "@juicesharp/rpiv-ask-user-question",
+    "pi-subagents"
+  ],
+  "pi": {
+    "extensions": [
+      "./dist/pi/extensions/install-guard",
+      "./dist/pi/extensions/deps-guard",
+      "./dist/pi/extensions/atelier-panel",
+      "./dist/pi/extensions/startup-header",
+      "./dist/pi/extensions/primary-agent",
+      "./dist/pi/extensions/agent-guard",
+      "./dist/pi/extensions/python-guard",
+      "./dist/pi/extensions/file-mutation-guard",
+      "./dist/pi/extensions/provider-setup",
+      "./dist/pi/extensions/tools",
+      "./dist/pi/extensions/todo-drift",
+      "node_modules/pi-atelier-sidebar-only/extensions",
+      "node_modules/@ian-pascoe/pi-lsp/src/index.ts",
+      "node_modules/@juicesharp/rpiv-todo/index.ts",
+      "node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
+      "node_modules/pi-subagents/index.js"
+    ],
+    "skills": [
+      "./skills",
+      "node_modules/@ian-pascoe/pi-lsp/skills"
+    ],
+    "prompts": [
+      "./dist/pi/prompts"
+    ]
+  },
+  "bundleDependencies": [
+    "pi-atelier-sidebar-only",
+    "@ian-pascoe/pi-lsp",
+    "@juicesharp/rpiv-todo",
+    "@juicesharp/rpiv-ask-user-question",
+    "pi-subagents"
+  ]
+}

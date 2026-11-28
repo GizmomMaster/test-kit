@@ -1,0 +1,12 @@
+stages: [validate]
+
+# Доверенный образ из ИС «Репозиторий доверенных образов» (Confluence CKRENI 118948782).
+# pwsh в CI не используется: валидация — POSIX sh по манифесту контрольных сумм,
+# генератор (scripts/generate.ps1) выполняется локально по workflow пака и обновляет
+# dist-manifest.sha256 (canon + dist + генератор).
+image: artifactory.akbars.tech/common-docker-local/trustedimages/alpine/alpine:3.24-abdt
+
+validate:
+  stage: validate
+  script:
+    - sh ./scripts/validate.sh

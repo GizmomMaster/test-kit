@@ -1,0 +1,12 @@
+# Harness-состояние агентов (не контент wiki): Kilo Agent Manager (worktrees, node_modules, манифесты плагина), Claude local settings
+.kilo/
+.claude/
+
+# IDE
+.idea/
+
+# Служебные артефакты локального клона (история lint, планы обслуживания) — не контент
+# wiki, в MCP-корпус не выгружать; ссылки из log.md — указатели на локальные файлы
+# владельца. Обслуживание wiki — скиллы/команды agent-pack (refs/wiki-tools, /lint-wiki).
+docs/plans/
+docs/reports/

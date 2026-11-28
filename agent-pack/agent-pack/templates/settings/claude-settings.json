@@ -1,0 +1,68 @@
+{
+  // ВНИМАНИЕ: перед копированием в ~/.claude/settings.json удалите ВЕСЬ блок
+  // комментариев // ... (от этой строки до "env"). Claude Code может некорректно
+  // прочитать settings.json с комментариями как конфигурацию. Оставьте только
+  // чистый JSON начиная со строки "env".
+  //
+  // Референс-шаблон настроек Claude Code (БЕЗ секретов).
+  // В этот файл секреты НЕ кладутся.
+  //
+  // Токен GitLab хранится в ~/.claude/.env и содержит ТОЛЬКО этот токен:
+  //
+  //   # ~/.claude/.env  (создаётся вручную; gitignored)
+  //   ABDT_GITLAB_TOKEN=<токен>
+  //
+  // Создание токена: GitLab -> User Settings -> Access Tokens ->
+  // создать с scope: read_api, read_repository. См. скилл abdt-gitlab.
+  //
+  // ANTHROPIC_AUTH_TOKEN задаётся в блоке env файла ~/.claude/settings.json
+  // на машине (в шаблон/пак не кладётся).
+  //
+  // Установка: скопировать в ~/.claude/settings.json (merge с локальными правками).
+  // Локальные env-переменные в .env перекрывают/дополняют env из settings.json.
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://aibars.akbars.tech",
+    // ANTHROPIC_AUTH_TOKEN — секрет: задаётся в блоке env на машине.
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "qwen400b",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "qwen27bx4",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "ds4-flash",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "glm52",
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "0"
+  },
+  "permissions": {
+    "allow": [
+      "Bash",
+      "Read(~/.local/share/llm-wiki/**)",
+      "Edit(~/.local/share/llm-wiki/**)",
+      "Read(~/.agent-pack/refs/**)",
+      "Read(//c/tools/agent-pack/refs/**)",
+      "Read(~/AppData/Local/Temp/claude/**)",
+      "Edit(~/AppData/Local/Temp/claude/**)"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  "model": "fable",
+  "enabledPlugins": {
+    "dotnet@dotnet-agent-skills": false
+  },
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "dotnet-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "dotnet/skills"
+      }
+    }
+  },
+  "language": "Russian",
+  "tui": "fullscreen",
+  "theme": "auto"
+}

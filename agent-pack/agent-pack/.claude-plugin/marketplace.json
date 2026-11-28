@@ -1,0 +1,15 @@
+{
+  "name": "agent-pack",
+  "owner": {
+    "name": "ABDT LLM Platform",
+    "url": "https://gitlab.akbars.tech/sharedprojects/abdt.llm.agentpack"
+  },
+  "plugins": [
+    {
+      "name": "agent-pack",
+      "source": "./",
+      "description": ".NET агенты/скиллы/команды (ABDT): AI SDLC-конвейер, скиллы домена, команды сборки/тестирования"
+    }
+  ],
+  "description": "Маркетплейс пакета agent-pack: .NET агенты/скиллы/команды для Claude Code (ABDT)"
+}

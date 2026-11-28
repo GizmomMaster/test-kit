@@ -1,6 +1,0 @@
-[submodule "agent-pack/agent-pack"]
-	path = agent-pack/agent-pack
-	url = https://gitlab.akbars.tech/sharedprojects/abdt.llm.agentpack.git
-[submodule "llm-wiki/llm-wiki"]
-	path = llm-wiki/llm-wiki
-	url = https://gitlab.akbars.tech/sharedprojects/abdt.llm.wiki.git

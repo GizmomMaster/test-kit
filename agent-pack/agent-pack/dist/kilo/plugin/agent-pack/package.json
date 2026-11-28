@@ -1,0 +1,13 @@
+{
+  "name": "agent-pack",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "agent-pack plugin for Kilo: agents, commands, skills anchors",
+  "exports": {
+    "./server": "./loader.ts"
+  },
+  "engines": {
+    "opencode": ">=1.0.0"
+  }
+}
