@@ -3,7 +3,7 @@ type: log
 title: Wiki Change Log
 description: Append-only журнал изменений wiki — активные записи с 2026-11-04; история 2026-H2 — в архиве log-2026-h2.md
 tags: [log, audit]
-updated: 2026-11-26
+updated: 2026-11-28
 sources: []
 ---
 
@@ -61,3 +61,6 @@ Verification via scripts/lint-wiki.sh: schema 89/89, orphans 0, broken 0, счё
 Метка `Trait("TestRail", "C<id>")` — разрешённое исключение из запрета трассировки; шкала покрытия по шагам (покрыт / логически / не покрыт; ПОЛНОСТЬЮ/ЧАСТИЧНО/НЕТ, «не оценено» ≠ НЕТ).
 Стадия 1: analyst → qa (дизайн кейсов) → planner (намерение покрытия, YAML) → выгрузка qa после заведения подзадач; стадия 2: AT-xx, метки, матрица по факту; стадия 3: облегчённая приёмка, отчёт покрытия pipeline.
 Исключение для YAML-матрицы в контракте артефактов; BaseApiTest — подпись «API-тесты» вместо «TestRail». Источник: agent-pack OpenSpec change testrail-autotest-coverage.
+
+## [2026-11-28] edit | topics/testing.md -> изменение кейса TestRail после написания тестов
+OpenSpec testrail-autotest-coverage, D24: правка кейса агентом qa сбрасывает факт покрытия в «не оценено», tester сверяет тесты по метке; таблица решений по изменённому шагу — agent-pack refs/tester/coverage.md §7. updated: 2026-11-26 -> 2026-11-28.
