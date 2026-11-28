@@ -1,19 +1,19 @@
-<section id="stage2" class="alt">
+<section id="stage2" class="alt has-abbr">
 <div class="head">
-<p class="eyebrow">СТАДИЯ 2 · РАЗРАБОТКА</p>
-<h2>Тест знает, какой кейс он закрывает</h2>
+<p class="eyebrow">СТАДИЯ 2 · КЕЙСОВ И ТЕСТОВ ЕЩЁ НЕТ</p>
+<h2>Новая функциональность: связь с первого дня</h2>
 </div>
-<div class="row">
-<div class="grow tight" style="display:flex;flex-direction:column">
-<div class="card"><h3>1. Найти существующие тесты</h3><p class="card-text">Старый кейс — метка на старый тест; новые тесты только на непокрытые шаги</p></div>
-<div class="card"><h3>2. Спроектировать тесты AT-xx</h3><p class="card-text">Архитектор в спеке или tester: уровень, AC, кейс и его шаги</p></div>
-<div class="card"><h3>3. Матрица по факту</h3><p class="card-text">tester фиксирует реальное покрытие; понижения — с причиной в changes.md</p></div>
-</div>
-<div class="grow" style="display:flex;flex-direction:column;gap:24px">
-<p class="code"><span class="c-attr">[Fact(DisplayName = "Пустой ИНН → 400")]</span><br><span class="c-attr">[Trait("TestRail", "C40214")]</span><br>public async Task Create_EmptyInn_Returns400()<br>{<br>&#160;&#160;<span class="c-com">// Arrange · Act · Assert</span><br>}</p>
-<p class="card-text" style="font-size:28px;color:#4A5568">Метка — разрешённое исключение из правила «без ссылок на тикеты в коде». Фильтр: <b>dotnet test --filter-trait "TestRail=C40214"</b></p>
-<p class="card-text" style="font-size:28px;color:#4A5568">Проверяют: spec-auditor — тесты обеспечивают обещанное покрытие; reviewer — ассерты соответствуют шагам кейса.</p>
-</div>
-</div>
-<aside>На стадии разработки три новых действия. Первое — если кейс уже существовал, сначала ищем старые тесты, которые его проверяют, и ставим метку на них, а не пишем дубль. Второе — тесты проектируются заранее списком: архитектор делает это в спецификации, а если архитектурного шага нет — tester. Третье — после написания тестов tester фиксирует в матрице, что реально покрыто. Если обещали «полностью», а вышло «частично», это видно, причина уходит в changes.md. Метка в коде — обычный атрибут Trait из xUnit. Мы явно разрешили его в стандартах, чтобы ревью не считало его трассировкой.</aside>
+<table class="steps compact">
+<tr><th></th><th>КТО</th><th>ЧТО ДЕЛАЕТ</th><th>ЧТО ПОЛУЧАЕТСЯ</th></tr>
+<tr><td class="n">1</td><td class="w"><span class="tag t-agent">agent-qa · дизайн</span></td><td>Ищет похожие кейсы в TestRail — не находит. Пишет новые черновики TC-xx по AC</td><td class="a">Черновики TC-01, TC-02…</td></tr>
+<tr><td class="n">2</td><td class="w"><span class="tag t-agent">agent-planner</span></td><td>Для каждого кейса — обещание: полностью, частично или нет</td><td class="a">«Покрытие кейсов» в плане</td></tr>
+<tr class="gate-row"><td class="n">3</td><td class="w"><span class="tag t-gate">Гейт 2</span> QA, разработчик</td><td>Согласуют план по покрытию кейсов тестами</td><td class="a">План согласован</td></tr>
+<tr><td class="n">4</td><td class="w"><span class="tag t-agent">agent-qa · выгрузка</span></td><td>Создаёт кейсы в TestRail (CREATE), заменяет TC-xx на C-id</td><td class="a">Кейсы C40213, C40214…</td></tr>
+<tr><td class="n">5</td><td class="w"><span class="tag t-agent">agent-solution-architect</span> или <span class="tag t-agent">agent-tester</span></td><td>Проектирует новые тесты AT-xx с нуля: уровень, кейс, шаги</td><td class="a">Список AT-xx</td></tr>
+<tr><td class="n">6</td><td class="w"><span class="tag t-agent">agent-coder</span> <span class="tag t-agent">agent-tester</span></td><td>Пишут тесты сразу с меткой <code>[Trait("TestRail","C40214")]</code></td><td class="a">Тесты с меткой</td></tr>
+<tr><td class="n">7</td><td class="w"><span class="tag t-agent">agent-tester</span></td><td>Заполняет матрицу по факту; понижения — с причиной</td><td class="a">Матрица покрытия</td></tr>
+</table>
+<p class="small">Итог: каждый кейс задачи связан с тестами — в отчёте нет «не оценено».</p>
+<p class="abbr"><b>TC-xx</b> — черновой номер кейса · <b>C-id</b> (C40214) — номер кейса в TestRail · <b>AC</b> — критерий приёмки · <b>CREATE</b> — создать новый кейс · <b>AT-xx</b> — запланированный автотест · <b>Trait</b> — атрибут-метка теста в xUnit (тестовый фреймворк .NET) · <b>Гейт 2</b> — согласование людьми</p>
+<aside>Сначала простой случай: новая функциональность, на которую ещё нет ни кейсов, ни тестов. agent-qa ищет в TestRail похожие кейсы, ничего не находит и пишет новые черновики. agent-planner фиксирует, что и насколько закроем автотестами, люди согласуют это на втором гейте. После заведения подзадач agent-qa создаёт кейсы в TestRail и получает постоянные номера. На стадии разработки тесты проектируются с нуля, и agent-coder с agent-tester сразу ставят на них метку кейса. В конце agent-tester записывает в матрицу, что реально покрыто. Связь «кейс — тест» здесь есть с первого дня.</aside>
 </section>

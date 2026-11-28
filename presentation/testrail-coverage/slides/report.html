@@ -1,22 +1,35 @@
-<section id="report">
+<section id="report" class="has-abbr">
 <div class="head">
-<p class="eyebrow">ОТЧЁТ ДЛЯ QA</p>
-<h2>HTML-отчёт в pipeline — по кейсам, а не по тестам</h2>
+<p class="eyebrow">ОТЧЁТ ДЛЯ QA · КЕЙС В РАЗВЁРНУТОМ ВИДЕ</p>
+<h2>По каждому кейсу — шаги, тесты и что делать QA</h2>
 </div>
-<div class="row">
-<div class="grow" style="display:flex;flex-direction:column;gap:16px;background:#FCFBF7;border:2px solid #D6D1C2;border-radius:16px;padding:32px">
-<p style="font-size:28px;font-weight:600">PRJ-4812 · pipeline #48213 · SHA abc123</p>
-<p style="font-size:26px;color:#4A5568">7 кейсов: 3 полностью · 2 частично · 2 нет · красных 0</p>
-<hr style="border-top:2px solid #D6D1C2">
-<p style="font-size:26px"><b>C40213</b> · ПОЛНОСТЬЮ · 2 теста зелёные<br><span style="color:#B4521C">→ QA: смоук шага 1</span></p>
-<p style="font-size:26px"><b>C40214</b> · ЧАСТИЧНО · шаг 1 из CI<br><span style="color:#B4521C">→ QA: вручную шаги 2, 3</span></p>
-<p style="font-size:26px"><b>C40220</b> · НЕТ · внешняя система<br><span style="color:#B4521C">→ QA: полный прогон</span></p>
+<div class="row" style="gap:28px">
+<div class="panel" style="width:1180px;flex:none;gap:14px;padding:24px 28px">
+<div class="row" style="justify-content:space-between;align-items:baseline"><p class="pm">coverage-report.html · PRJ-4812 › кейс</p><p class="pm">pipeline #48213 · SHA abc123</p></div>
+<div class="row" style="align-items:center;gap:16px"><p class="pt" style="font-size:28px">C40214 · Создание документа — невалидный ИНН</p><span class="st part">ЧАСТИЧНО</span><span class="pm" style="margin-left:auto;color:var(--blue)">открыть в TestRail ↗</span></div>
+<table class="mini">
+<tr><th style="width:44px">ШАГ</th><th style="width:230px">ДЕЙСТВИЕ</th><th style="width:150px">ПОКРЫТИЕ</th><th>АВТОТЕСТ</th><th style="width:120px">В CI</th></tr>
+<tr><td class="n">1</td><td>пустой ИНН → 400</td><td><span class="st full">покрыт</span></td><td><span class="mono">CreateDocumentApiTests.Create_EmptyInn_Returns400</span></td><td style="color:var(--green);font-weight:600">✓ прошёл</td></tr>
+<tr><td class="n">2</td><td>11 цифр → 400</td><td><span class="st part">логически</span></td><td><span class="mono">InnValidatorTests.Validate_WrongLength_Fails(11)</span></td><td style="color:var(--green);font-weight:600">✓ прошёл</td></tr>
+<tr><td class="n">3</td><td>13 цифр → 400</td><td><span class="st part">логически</span></td><td><span class="mono">InnValidatorTests.Validate_WrongLength_Fails(13)</span></td><td style="color:var(--green);font-weight:600">✓ прошёл</td></tr>
+</table>
+<p class="todo" style="font-size:24px">Что делать QA: вручную шаги 2 и 3 на стенде · шаг 1 засчитан из CI</p>
+<p class="warn"><b>Понижение:</b> план full → факт partial — граничные значения проверены только unit-тестом валидатора</p>
+<div style="border-top:2px solid #D6D1C2;margin-top:6px;padding-top:14px;display:flex;flex-direction:column;gap:10px">
+<div class="row" style="align-items:center;gap:16px"><p class="pt" style="font-size:26px">C40216 · Удаление документа</p><span class="st red">КРАСНЫЙ</span><span class="pm" style="margin-left:auto">план full</span></div>
+<table class="mini">
+<tr><td class="n">1</td><td style="width:200px">черновик → 204</td><td><span class="mono">DeleteDocumentApiTests.Delete_Draft_Returns204</span></td><td style="width:240px;color:var(--green);font-weight:600">✓ прошёл</td></tr>
+<tr><td class="n">2</td><td style="width:200px">архивный → 409</td><td><span class="mono">DeleteDocumentApiTests.Delete_Archived_Returns409</span></td><td style="width:240px;color:#A1261B;font-weight:600">✗ упал: 500 вместо 409</td></tr>
+</table>
+<p class="todo" style="font-size:24px;color:#A1261B">Что делать QA: полный ручной прогон · сообщить разработчику, почему падает тест</p>
+</div>
 </div>
 <div class="grow tight" style="display:flex;flex-direction:column">
-<div class="card"><h3>Три источника</h3><p class="card-text">Матрица из репозитория, результаты тестов, названия кейсов из TestRail (только чтение)</p></div>
-<div class="card"><h3>Для людей и для агента</h3><p class="card-text">HTML — ссылка из MR для QA; JSON — агенту qa на приёмке</p></div>
-<div class="card"><h3>Предупреждает</h3><p class="card-text">Понижения покрытия, тест не найден, метка и матрица расходятся</p></div>
+<div class="card"><h3>Три источника</h3><p class="card-text" style="font-size:24px">Матрица из репозитория, результаты тестов, названия кейсов из TestRail (только чтение)</p></div>
+<div class="card"><h3>Для людей и агента</h3><p class="card-text" style="font-size:24px">HTML — ссылка из MR для QA; JSON — для agent-qa на приёмке</p></div>
+<div class="card"><h3>Предупреждает</h3><p class="card-text" style="font-size:24px">Понижения, тест не найден, метка и матрица расходятся</p></div>
 </div>
 </div>
-<aside>Чтобы QA не разбирался в YAML-матрице, pipeline собирает человекочитаемый HTML-отчёт. Он сгруппирован по кейсам — так QA думает — и для каждого кейса сразу говорит, что сделать руками. Отчёт соединяет матрицу из репозитория, результаты тестов и названия кейсов из TestRail; в TestRail он ничего не пишет. Рядом лежит JSON — его QA передаёт агенту qa на приёмке, чтобы агенту не нужен был доступ к GitLab. Саму джобу в CI встраивают SRE по нашей постановке.</aside>
+<p class="abbr"><b>PRJ-4812</b> — Jira-ключ среза · <b>pipeline</b> — прогон сборки и тестов в CI · <b>SHA</b> — хеш коммита · <b>MR</b> — Merge Request в GitLab · <b>HTML / JSON</b> — версия отчёта для людей / для agent-qa · <b>покрыт / логически</b> — статусы шага по шкале покрытия · <b>понижение</b> — факт хуже обещанного в плане</p>
+<aside>Чтобы QA не разбирался в YAML-матрице, pipeline собирает человекочитаемый HTML-отчёт. Он сгруппирован по кейсам — так QA думает. На слайде восемь мы видели сводку, здесь — как выглядит один кейс в развёрнутом виде: каждый шаг, его статус покрытия, конкретный тест и его результат в pipeline, и внизу — что сделать руками. Отчёт соединяет матрицу из репозитория, результаты тестов и названия кейсов из TestRail; в TestRail он ничего не пишет. Рядом лежит JSON — его QA передаёт agent-qa на приёмке, чтобы агенту не нужен был доступ к GitLab. Саму джобу в CI встраивают SRE по нашей постановке.</aside>
 </section>

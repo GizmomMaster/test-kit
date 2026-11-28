@@ -1,0 +1,35 @@
+<section id="step3" class="alt has-abbr">
+<div class="head">
+<p class="eyebrow">ШАГ 3 · ТЕСТ ЗНАЕТ СВОЙ КЕЙС</p>
+<h2>agent-tester ставит метку кейса и записывает, что покрыто на деле</h2>
+</div>
+<div class="row" style="gap:28px">
+<div style="width:820px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">ТЕСТЫ С МЕТКОЙ КЕЙСА</p>
+<pre class="code sm"><span class="c-com">// интеграционный: запрос к сервису через HTTP</span>
+<span class="c-attr">[Fact]</span>
+<span class="c-attr">[Trait("TestRail", "C40214")]</span>   <span class="c-com">// шаг 1</span>
+public async Task Create_EmptyInn_Returns400()
+
+<span class="c-com">// unit: только класс валидатора</span>
+<span class="c-attr">[Theory, InlineData(11), InlineData(13)]</span>
+<span class="c-attr">[Trait("TestRail", "C40214")]</span>   <span class="c-com">// шаги 2–3</span>
+public void Validate_WrongLength_Fails(int digits)</pre>
+<p class="pm" style="font-size:21px;color:var(--muted)">Найти все тесты кейса: <span class="mono">dotnet test --filter "TestRail=C40214"</span></p>
+</div>
+<div class="grow" style="display:flex;flex-direction:column;gap:14px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">МАТРИЦА ПО ФАКТУ · <span class="mono">test-cases.md</span></p>
+<pre class="code sm"><span class="c-key">case:</span> <span class="c-attr">C40214</span>
+<span class="c-key">planned:</span> full
+<span class="c-key">actual:</span> <span class="c-ok">partial</span>
+<span class="c-key">steps:</span>
+  <span class="c-key">covered:</span> [1]
+  <span class="c-key">logical:</span> [2, 3]
+<span class="c-key">downgrade:</span> "граничные
+  значения — только unit"</pre>
+<div class="who-line"><span class="tag t-agent">agent-tester</span> пишет · <span class="tag t-agent">agent-reviewer</span> сверяет ассерты с шагами</div>
+</div>
+</div>
+<p class="abbr"><b>C40214</b> — номер кейса в TestRail (C-id) · <b>Trait</b> — атрибут-метка теста в xUnit (тестовый фреймворк .NET) · <b>covered</b> — шаг покрыт: тест делает то же, что QA, через HTTP · <b>logical</b> — покрыт логически: правило проверено ниже интерфейса, шаг всё равно проверяется вручную · <b>downgrade</b> — причина, почему факт хуже обещания</p>
+<aside>Третий шаг — стадия разработки. agent-tester пишет тесты и на каждый, который закрывает кейс, ставит метку — обычный атрибут Trait с номером кейса. Шаг 1 закрыт интеграционным тестом через HTTP. Шаги 2 и 3 — граничные значения ИНН — проверены unit-тестом валидатора: правило верное, но то, что endpoint его вызывает, не доказано. Поэтому в матрице agent-tester честно пишет: обещали полностью, получилось частично, и указывает причину. Её увидят и agent-reviewer на ревью, и QA на приёмке. По метке любой может одной командой найти все тесты кейса.</aside>
+</section>
