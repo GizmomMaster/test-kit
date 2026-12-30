@@ -68,3 +68,7 @@ OpenSpec testrail-autotest-coverage, D24: правка кейса агентом
 ## [2026-12-30] edit | topics/ai-sdlc.md, topics/ai-sdlc-contracts.md -> порядок стадии 1 по ревью testrail-autotest-coverage (E4-д)
 Доступы агента = доступам человека, TestRail только у QA: стадия 1 — analyst → planner (предварительная оценка автотестов) → qa «дизайн» отдельной сессией QA-человека (поиск кейсов, раскладка по срезам, намерение `intent` в test-cases.md эпика) → согласование планов.
 Выгрузка создаёт файл среза docs/tests/<KEY>/test-cases.md (шаги кейсов + матрица, `final_in` для кейса на стыке срезов); docs/tests/** — отдельным MR до первого /task-start. Раздел «Покрытие кейсов» из мелких планов убран. updated: 2026-11-26 -> 2026-12-30.
+
+## [2026-12-30] ingest | concepts/test-case-coverage.md (новая) — норма покрытия кейсов TestRail автотестами
+OpenSpec testrail-autotest-coverage, D27–D30: шкала по шагам, статус кейса, объём приёмки, красный CI, консолидация тестов, повтор и карантин нестабильных тестов, источник правды и гейт «метка ↔ матрица», контракт матрицы для CI-джобы — в одном месте.
+topics/testing.md и topics/ai-sdlc.md: пересказ нормы заменён ссылкой. index + счётчики concepts 22 → 23 (AGENTS, README).
