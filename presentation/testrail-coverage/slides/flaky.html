@@ -1,0 +1,41 @@
+<section id="flaky" class="has-abbr">
+<div class="head">
+<p class="eyebrow">ПОДРОБНО · НЕСТАБИЛЬНЫЙ ТЕСТ</p>
+<h2>Нестабильный тест: один повтор, потом карантин</h2>
+</div>
+<p class="pm" style="font-size:22px;margin:0 0 18px">Пример: <b>C40213 «Создание документа — валидные данные»</b>, план full. Шаг 1 — <span class="mono">Create_Valid_Returns201</span>, шаг 2 — <span class="mono">Get_Created_Returns200</span></p>
+<div class="row" style="gap:28px">
+<div style="width:560px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">1 · ОТЧЁТ PIPELINE</p>
+<table class="mini">
+<tr><th style="width:44px">ШАГ</th><th>ТЕСТ</th><th style="width:190px">В CI</th></tr>
+<tr><td class="n">1</td><td><span class="mono">Create_Valid_Returns201</span></td><td style="color:var(--green);font-weight:600">✓ прошёл</td></tr>
+<tr><td class="n">2</td><td><span class="mono">Get_Created_Returns200</span></td><td style="color:#A1261B;font-weight:600">✗ упал → ✓ при повторе</td></tr>
+</table>
+<p class="warn"><b>Нестабилен</b> — облегчения нет: QA проверяет весь кейс, тест уходит разработчику</p>
+</div>
+<div style="width:560px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">2 · НЕСТАБИЛЕН СНОВА — КАРАНТИН</p>
+<pre class="code sm"><span class="c-key">case:</span> <span class="c-attr">C40213</span>
+<span class="c-key">planned:</span> full
+<span class="c-key">actual:</span> <span class="c-ok">partial</span>
+<span class="c-key">steps:</span> {covered: [1]}
+<span class="c-key">tests:</span>
+  - Create_Valid_Returns201
+  - Get_Created_Returns200
+    <span class="c-key">quarantine:</span> "таймаут
+      Testcontainers, 28.12.2026"</pre>
+<p class="pm" style="font-size:20px">На приёмке: шаг 2 — вручную, шаг 1 — из CI. Починили тест — поле убирают</p>
+</div>
+<div class="grow panel">
+<p class="ph">КТО ЧТО ДЕЛАЕТ</p>
+<p class="pm"><span class="tag t-script">CI-джоба</span> повторяет упавший тест один раз и помечает «нестабилен»</p>
+<p class="pm"><span class="tag t-human">разработчик</span> решает: чинить сразу или в карантин</p>
+<p class="pm"><span class="tag t-agent">agent-tester</span> пишет <span class="mono">quarantine</span> с причиной, пересчитывает статус, строка — в changes.md</p>
+<p class="pm"><span class="tag t-agent">agent-reviewer</span> не пропустит карантин без причины</p>
+</div>
+</div>
+<p class="small" style="margin-top:18px"><b>Тесты не дробят ради матрицы:</b> один интеграционный тест может закрывать несколько шагов и даже два кейса — по метке на каждый; граничные значения — один <span class="mono">[Theory]</span>.</p>
+<p class="abbr"><b>C40213</b> — номер кейса в TestRail · <b>CI</b> — автопрогон тестов в GitLab · <b>pipeline</b> — один прогон сборки и тестов · <b>нестабилен</b> — тест упал, а при повторе прошёл · <b>карантин</b> — тест временно не учитывается, его шаги проверяются вручную · <b>Testcontainers</b> — запуск БД в контейнере для теста · <b>changes.md</b> — журнал изменений задачи · <b>метка</b> — атрибут Trait с номером кейса · <b>[Theory]</b> — один тест с набором входных данных</p>
+<aside>Что делать с тестом, который то падает, то проходит. Pipeline повторяет упавший помеченный тест один раз. Если при повторе он прошёл — это «нестабилен»: доверять ему нельзя, поэтому QA проверяет кейс целиком, а тест уходит разработчику. Если тест нестабилен снова, разработчик может перевести его в карантин. Тогда agent-tester записывает в матрицу причину и дату, а шаги, которые закрывал только этот тест, считаются непокрытыми: в примере кейс из «полностью» становится «частично», и на приёмке QA проверяет вручную шаг 2. Карантин без причины agent-reviewer не пропустит. Починили тест — поле убирают, статус пересчитывается. И отдельно: тесты не нужно дробить «по тесту на шаг» — один интеграционный тест может закрывать несколько шагов и кейсов.</aside>
+</section>

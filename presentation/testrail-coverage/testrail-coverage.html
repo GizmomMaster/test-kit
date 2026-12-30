@@ -449,12 +449,12 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 </table>
 <div class="row" style="gap:14px">
 <p class="warn grow"><b>Понижение C40214:</b> план full → факт partial — граничные значения только unit-тестом</p>
-<p class="warn grow"><b>Расхождение:</b> тест <span class="mono">Delete_Archived_Returns409</span> в матрице без метки C40216</p>
+<p class="warn grow"><b>Расхождение:</b> тест <span class="mono">Delete_Archived_Returns409</span> в матрице без метки C40216 — облегчённой приёмки по кейсу нет, пока разметку не исправят</p>
 </div>
 </div>
 <p class="warn" style="background:#F7E1DE;border-left-color:#A1261B;font-size:22px"><b>Тест упал и в отчёте красный (C40216)?</b> Сообщите об этом разработчику, чтобы он посмотрел, почему это происходит. Пока тест не починят, кейс проверяется вручную полностью.</p>
 <p class="abbr"><b>MR</b> — Merge Request в GitLab · <b>pipeline</b> — прогон сборки и тестов в CI · <b>SHA</b> — уникальный хеш коммита, по которому строился отчёт · <b>смоук</b> — короткая проверка одного шага на стенде · <b>стенд</b> — тестовое окружение · <b>красный</b> — хоть один тест кейса упал, пропущен или не найден: облегчения нет · <b>JSON</b>-версию отчёта QA передаёт agent-qa</p>
-<aside>Четвёртый шаг — то, что QA реально видит на приёмке. В MR есть ссылка на HTML-отчёт покрытия. Вверху — сводка: сколько кейсов, сколько закрыто полностью, частично, не закрыто, и сколько с красными тестами. Дальше по каждому кейсу — что покрыто, как прошли тесты и что сделать руками. Обратите внимание на C40216: он должен был быть закрыт полностью, но один тест упал — облегчения нет, полный прогон. И обязательно сообщить разработчику: красный тест — это либо баг в коде, либо сломанный тест, в обоих случаях разбираться должен разработчик. Внизу — предупреждения: где факт хуже обещания и где метка расходится с матрицей. JSON-версию того же отчёта QA передаёт agent-qa, чтобы agent-qa спланировал ручной прогон и потом записал результаты в TestRail.</aside>
+<aside>Четвёртый шаг — то, что QA реально видит на приёмке. В MR есть ссылка на HTML-отчёт покрытия. Вверху — сводка: сколько кейсов, сколько закрыто полностью, частично, не закрыто, и сколько с красными тестами. Дальше по каждому кейсу — что покрыто, как прошли тесты и что сделать руками. Обратите внимание на C40216: он должен был быть закрыт полностью, но один тест упал — облегчения нет, полный прогон. И обязательно сообщить разработчику: красный тест — это либо баг в коде, либо сломанный тест, в обоих случаях разбираться должен разработчик. Внизу — предупреждения: где факт хуже обещания и где метка расходится с матрицей. Расхождение меток — не просто предупреждение: пока разметку не исправят, облегчённой приёмки по кейсу нет. JSON-версию того же отчёта QA передаёт agent-qa, чтобы agent-qa спланировал ручной прогон и потом записал результаты в TestRail.</aside>
 </section>
 
 <section id="details" class="dark statement has-abbr">
@@ -562,6 +562,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <div class="card" style="padding:22px 28px;gap:6px"><p class="card-text" style="font-size:25px"><b style="color:#F5F3EC">«Нет»</b> — кейс проверили: автотестов на его шаги нет, и это записано с причиной</p></div>
 <div class="card hl" style="padding:22px 28px;gap:6px;border-color:#F0A15E;flex:1.6"><p class="card-text" style="font-size:25px"><b style="color:#F5F3EC">«Не оценено» ≠ «Нет»</b> — старый кейс, его покрытие ещё никто не смотрел. Тесты могут уже быть, просто без метки. На приёмке — полный ручной прогон, пока задача не возьмёт кейс в работу</p></div>
 </div>
+<p class="small">Шкала и правила приёмки записаны в одном месте — на странице wiki <span class="mono">concepts/test-case-coverage.md</span>. Агенты и CI-джоба ссылаются на неё.</p>
 <p class="abbr"><b>API</b> — программный интерфейс сервиса · <b>HTTP</b> — протокол запросов к API · <b>unit-тест</b> — проверка одного класса без запуска сервиса · <b>интеграционный тест</b> — запрос к сервису, запущенному в тесте · <b>стенд</b> — тестовое окружение · <b>UI</b> — пользовательский интерфейс · <b>метка</b> — атрибут Trait с номером кейса в коде теста</p>
 <aside>Чтобы QA мог доверять пометке, нужна общая шкала. Оцениваем по шагам кейса. «Покрыт» — тест делает то же самое тем же способом, для API это только интеграционный тест через HTTP. «Покрыт логически» — правило проверено, например unit-тестом валидатора, но то, что endpoint его применяет, не доказано, поэтому такой шаг QA всё равно проверяет. «Не покрыт» — теста нет или шаг зависит от стенда, который тестовый хост не воспроизводит. Из шагов выводится статус кейса. И важно: «не оценено» — это не «нет». «Нет» значит: кейс проверили, автотестов на его шаги нет. «Не оценено» значит: кейс старый, его покрытие ещё никто не смотрел — тесты могут уже существовать, просто без метки. На приёмке оба варианта — полный ручной прогон, но у «не оценено» связь ещё можно найти, когда задача возьмёт кейс в работу.</aside>
 </section>
@@ -583,23 +584,25 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <section id="stage3" class="alt has-abbr">
 <div class="head">
 <p class="eyebrow">СТАДИЯ 3 · ПРИЁМКА</p>
-<h2>QA вручную проверяет только то, что не закрыто автотестами</h2>
+<h2>Вручную — только то, что не закрыто автотестами</h2>
 </div>
 <div class="panel" style="padding:12px 32px 8px">
-<table class="mini" style="font-size:28px">
+<table class="mini" style="font-size:26px">
 <tr><th style="width:30%;font-size:19px;padding-top:12px">СТАТУС КЕЙСА В ОТЧЁТЕ</th><th style="width:38%;font-size:19px;padding-top:12px">ЧТО ДЕЛАЕТ QA НА СТЕНДЕ</th><th style="font-size:19px;padding-top:12px">ЧТО БЕРЁТСЯ ИЗ CI</th></tr>
-<tr><td style="padding:16px 10px"><span class="st full" style="font-size:21px">ПОЛНОСТЬЮ</span></td><td style="padding:16px 10px">Смоук одного позитивного шага</td><td style="padding:16px 10px">Все остальные шаги</td></tr>
-<tr><td style="padding:16px 10px"><span class="st part" style="font-size:21px">ЧАСТИЧНО</span></td><td style="padding:16px 10px">Шаги «покрыт логически» и непокрытые</td><td style="padding:16px 10px">Шаги «покрыт»</td></tr>
-<tr><td style="padding:16px 10px"><span class="st none" style="font-size:21px">НЕТ</span> <span class="st none" style="font-size:21px">НЕ ОЦЕНЕНО</span></td><td style="padding:16px 10px">Все шаги</td><td style="padding:16px 10px">—</td></tr>
-<tr><td style="padding:16px 10px;border-bottom:none"><span class="st red" style="font-size:21px">КРАСНЫЙ</span></td><td style="padding:16px 10px;border-bottom:none">Все шаги + сообщить разработчику</td><td style="padding:16px 10px;border-bottom:none">— (облегчение отменено)</td></tr>
+<tr><td style="padding:9px 10px"><span class="st full" style="font-size:21px">ПОЛНОСТЬЮ</span></td><td style="padding:9px 10px">Смоук одного позитивного шага</td><td style="padding:9px 10px">Все остальные шаги</td></tr>
+<tr><td style="padding:9px 10px"><span class="st part" style="font-size:21px">ЧАСТИЧНО</span></td><td style="padding:9px 10px">Шаги «покрыт логически» и непокрытые</td><td style="padding:9px 10px">Шаги «покрыт»</td></tr>
+<tr><td style="padding:9px 10px"><span class="st none" style="font-size:21px">НЕТ</span> <span class="st none" style="font-size:21px">НЕ ОЦЕНЕНО</span></td><td style="padding:9px 10px">Все шаги</td><td style="padding:9px 10px">—</td></tr>
+<tr><td style="padding:9px 10px"><span class="st red" style="font-size:21px">КРАСНЫЙ</span> <span class="st red" style="font-size:21px">НЕСТАБИЛЕН</span></td><td style="padding:9px 10px">Все шаги + сообщить разработчику</td><td style="padding:9px 10px">— (облегчение отменено)</td></tr>
+<tr><td style="padding:9px 10px"><span class="st red" style="font-size:21px">МЕТКА ≠ МАТРИЦА</span></td><td style="padding:9px 10px">Все шаги, пока разметку не исправят</td><td style="padding:9px 10px">— (облегчение отменено)</td></tr>
+<tr><td style="padding:9px 10px;border-bottom:none"><span class="st part" style="font-size:21px">ТЕСТ В КАРАНТИНЕ</span></td><td style="padding:9px 10px;border-bottom:none">Шаги, которые закрывал только он</td><td style="padding:9px 10px;border-bottom:none">Остальные шаги — по статусу</td></tr>
 </table>
 </div>
 <div class="row">
-<div class="card hl"><h3>Красные тесты</h3><p class="card-text">Пока тест не починят, кейс проверяется вручную полностью.</p></div>
+<div class="card hl"><h3>Одна норма для всех</h3><p class="card-text">Шкала и правила приёмки — одна страница wiki: по ней работают и QA, и агенты, и CI-джоба</p></div>
 <div class="card"><h3>Прозрачный источник</h3><p class="card-text">В отчёте и в TestRail у каждого шага видно: ручной прогон или автотест (имя теста, pipeline, SHA)</p></div>
 </div>
-<p class="abbr"><b>CI</b> — автопрогон тестов в GitLab · <b>смоук</b> — короткая проверка одного шага на стенде · <b>стенд</b> — тестовое окружение · <b>pipeline</b> — один прогон сборки и тестов · <b>SHA</b> — хеш коммита, на котором прогнаны тесты · <b>красный</b> — хоть один тест кейса упал, пропущен или не найден</p>
-<aside>На приёмке объём ручной проверки зависит от фактического статуса кейса. Для «полностью» — один смоук-шаг: интеграционные тесты не проверяют реальный стенд, конфиг и авторизацию, а один шаг закрывает этот риск дёшево. Для «частично» — только то, что не покрыто через интерфейс. Важная страховка: если хоть один тест кейса красный, пропущен или вообще не найден — облегчения нет, кейс гоняется целиком. И везде видно, откуда результат: руками или автотестом, с именем теста и номером pipeline.</aside>
+<p class="abbr"><b>CI</b> — автопрогон тестов в GitLab · <b>смоук</b> — короткая проверка одного шага на стенде · <b>стенд</b> — тестовое окружение · <b>pipeline</b> — один прогон сборки и тестов · <b>SHA</b> — хеш коммита, на котором прогнаны тесты · <b>красный</b> — хоть один тест кейса упал, пропущен или не найден · <b>нестабилен</b> — упал, при повторе прошёл · <b>карантин</b> — нестабильный тест временно не учитывается · <b>метка</b> — атрибут Trait с номером кейса в коде теста · <b>wiki</b> — база стандартов команды</p>
+<aside>На приёмке объём ручной проверки зависит от фактического статуса кейса. Для «полностью» — один смоук-шаг: интеграционные тесты не проверяют реальный стенд, конфиг и авторизацию, а один шаг закрывает этот риск дёшево. Для «частично» — только то, что не покрыто через интерфейс. Важная страховка: если хоть один тест кейса красный, пропущен или вообще не найден — облегчения нет, кейс гоняется целиком. Ещё два случая без облегчения: тест нестабилен — упал и прошёл при повторе, — и метки в коде расходятся с матрицей. Если разработчик перевёл нестабильный тест в карантин, вручную проверяются только шаги, которые закрывал этот тест. И везде видно, откуда результат: руками или автотестом, с именем теста и номером pipeline. Все эти правила записаны на одной странице wiki — по ней работают люди, агенты и CI-джоба.</aside>
 </section>
 
 <section id="report" class="has-abbr">
@@ -608,7 +611,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <h2>По каждому кейсу — шаги, тесты и что делать QA</h2>
 </div>
 <div class="row" style="gap:28px">
-<div class="panel" style="width:1120px;flex:none;gap:14px;padding:24px 28px">
+<div class="panel" style="width:1120px;flex:none;gap:10px;padding:18px 28px">
 <div class="row" style="justify-content:space-between;align-items:baseline"><p class="pm">coverage-report.html · PRJ-4812 › кейс</p><p class="pm">pipeline #48213 · SHA abc123</p></div>
 <div class="row" style="align-items:center;gap:16px"><p class="pt" style="font-size:28px">C40214 · Создание документа — невалидный ИНН</p><span class="st part">ЧАСТИЧНО</span><span class="pm" style="margin-left:auto;color:var(--blue)">открыть в TestRail ↗</span></div>
 <table class="mini">
@@ -628,15 +631,58 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <p class="todo" style="font-size:23px;color:#A1261B">Что делать QA: полный ручной прогон · сообщить разработчику</p>
 </div>
 </div>
-<div class="panel grow" style="gap:12px;padding:24px 26px">
+<div class="panel grow" style="gap:10px;padding:18px 26px">
 <p class="ph">ПРЕДУПРЕЖДЕНИЯ В ОТЧЁТЕ: ПОЧЕМУ И ЧТО ДЕЛАТЬ</p>
-<p class="pm" style="color:var(--ink);font-size:21px"><b>Понижение</b> — тесты закрыли меньше шагов, чем обещали в плане. Причину уже записал agent-tester.<br><span class="todo">QA: проверить эти шаги вручную</span></p>
-<p class="pm" style="color:var(--ink);font-size:21px;border-top:1px solid #D6D1C2;padding-top:12px"><b>Тест не найден</b> — тест из матрицы переименовали или удалили, а матрицу не обновили.<br><span class="todo">QA: кейс вручную полностью, сообщить разработчику — он правит матрицу</span></p>
-<p class="pm" style="color:var(--ink);font-size:21px;border-top:1px solid #D6D1C2;padding-top:12px"><b>Метка ≠ матрица</b> — тест есть в матрице без метки кейса или с меткой, но не в матрице. Ошибка разметки.<br><span class="todo">QA: сообщить разработчику — он поправит метку или матрицу</span></p>
+<p class="pm" style="color:var(--ink);font-size:21px"><b>Понижение</b> — тесты закрыли меньше шагов, чем обещали.<br><span class="todo">QA: эти шаги вручную</span></p>
+<p class="pm" style="color:var(--ink);font-size:21px;border-top:1px solid #D6D1C2;padding-top:12px"><b>Тест не найден</b> — переименован или удалён, матрица не обновлена.<br><span class="todo">QA: кейс вручную, сообщить разработчику</span></p>
+<p class="pm" style="color:var(--ink);font-size:21px;border-top:1px solid #D6D1C2;padding-top:12px"><b>Метка ≠ матрица</b> — ошибка разметки теста.<br><span class="todo">QA: кейс вручную, пока не исправят</span></p>
+<p class="pm" style="color:var(--ink);font-size:21px;border-top:1px solid #D6D1C2;padding-top:12px"><b>Нестабилен</b> — упал, при повторе прошёл.<br><span class="todo">QA: кейс вручную, тест — разработчику</span></p>
 </div>
 </div>
-<p class="abbr"><b>PRJ-4812</b> — Jira-ключ среза · <b>pipeline</b> — прогон сборки и тестов в CI · <b>SHA</b> — хеш коммита · <b>MR</b> — Merge Request в GitLab · <b>HTML / JSON</b> — версия отчёта для людей / для agent-qa · <b>покрыт / логически</b> — статусы шага по шкале покрытия · <b>понижение</b> — факт хуже обещанного в плане</p>
-<aside>Чтобы QA не разбирался в YAML-матрице, pipeline собирает человекочитаемый HTML-отчёт. Он сгруппирован по кейсам — так QA думает. На слайде восемь мы видели сводку, здесь — как выглядит один кейс в развёрнутом виде: каждый шаг, его статус покрытия, конкретный тест и его результат в pipeline, и внизу — что сделать руками. Справа — предупреждения, которые бывают в отчёте: почему они появляются и что с ними делать. Понижение — не ошибка, просто QA проверяет эти шаги руками. «Тест не найден» и «метка не совпадает с матрицей» — ошибки разметки, их исправляет разработчик, а QA до исправления проверяет кейс полностью. Отчёт соединяет матрицу из репозитория, результаты тестов и названия кейсов из TestRail; в TestRail он ничего не пишет. Рядом лежит JSON — его QA передаёт agent-qa на приёмке, чтобы агенту не нужен был доступ к GitLab. Саму джобу в CI встраивают SRE по нашей постановке.</aside>
+<p class="abbr"><b>PRJ-4812</b> — Jira-ключ среза · <b>pipeline</b> — прогон сборки и тестов в CI · <b>SHA</b> — хеш коммита · <b>MR</b> — Merge Request в GitLab · <b>покрыт / логически</b> — статусы шага по шкале покрытия · <b>понижение</b> — факт хуже обещанного в плане · <b>метка</b> — атрибут Trait с номером кейса в коде теста</p>
+<aside>Чтобы QA не разбирался в YAML-матрице, pipeline собирает человекочитаемый HTML-отчёт. Он сгруппирован по кейсам — так QA думает. На слайде восемь мы видели сводку, здесь — как выглядит один кейс в развёрнутом виде: каждый шаг, его статус покрытия, конкретный тест и его результат в pipeline, и внизу — что сделать руками. Справа — предупреждения, которые бывают в отчёте: почему они появляются и что с ними делать. Понижение — не ошибка, просто QA проверяет эти шаги руками. «Тест не найден» и «метка не совпадает с матрицей» — ошибки разметки, их исправляет разработчик, а QA до исправления проверяет кейс полностью: расхождение — это гейт, а не просто предупреждение. «Нестабилен» — pipeline один раз повторил упавший тест, и он прошёл. Доверять такому тесту нельзя, поэтому кейс тоже целиком вручную. Отчёт соединяет матрицу из репозитория, результаты тестов и названия кейсов из TestRail; в TestRail он ничего не пишет. Рядом лежит JSON — его QA передаёт agent-qa на приёмке, чтобы агенту не нужен был доступ к GitLab. Саму джобу в CI встраивают SRE по нашей постановке.</aside>
+</section>
+
+<section id="flaky" class="has-abbr">
+<div class="head">
+<p class="eyebrow">ПОДРОБНО · НЕСТАБИЛЬНЫЙ ТЕСТ</p>
+<h2>Нестабильный тест: один повтор, потом карантин</h2>
+</div>
+<p class="pm" style="font-size:22px;margin:0 0 18px">Пример: <b>C40213 «Создание документа — валидные данные»</b>, план full. Шаг 1 — <span class="mono">Create_Valid_Returns201</span>, шаг 2 — <span class="mono">Get_Created_Returns200</span></p>
+<div class="row" style="gap:28px">
+<div style="width:560px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">1 · ОТЧЁТ PIPELINE</p>
+<table class="mini">
+<tr><th style="width:44px">ШАГ</th><th>ТЕСТ</th><th style="width:190px">В CI</th></tr>
+<tr><td class="n">1</td><td><span class="mono">Create_Valid_Returns201</span></td><td style="color:var(--green);font-weight:600">✓ прошёл</td></tr>
+<tr><td class="n">2</td><td><span class="mono">Get_Created_Returns200</span></td><td style="color:#A1261B;font-weight:600">✗ упал → ✓ при повторе</td></tr>
+</table>
+<p class="warn"><b>Нестабилен</b> — облегчения нет: QA проверяет весь кейс, тест уходит разработчику</p>
+</div>
+<div style="width:560px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">2 · НЕСТАБИЛЕН СНОВА — КАРАНТИН</p>
+<pre class="code sm"><span class="c-key">case:</span> <span class="c-attr">C40213</span>
+<span class="c-key">planned:</span> full
+<span class="c-key">actual:</span> <span class="c-ok">partial</span>
+<span class="c-key">steps:</span> {covered: [1]}
+<span class="c-key">tests:</span>
+  - Create_Valid_Returns201
+  - Get_Created_Returns200
+    <span class="c-key">quarantine:</span> "таймаут
+      Testcontainers, 28.12.2026"</pre>
+<p class="pm" style="font-size:20px">На приёмке: шаг 2 — вручную, шаг 1 — из CI. Починили тест — поле убирают</p>
+</div>
+<div class="grow panel">
+<p class="ph">КТО ЧТО ДЕЛАЕТ</p>
+<p class="pm"><span class="tag t-script">CI-джоба</span> повторяет упавший тест один раз и помечает «нестабилен»</p>
+<p class="pm"><span class="tag t-human">разработчик</span> решает: чинить сразу или в карантин</p>
+<p class="pm"><span class="tag t-agent">agent-tester</span> пишет <span class="mono">quarantine</span> с причиной, пересчитывает статус, строка — в changes.md</p>
+<p class="pm"><span class="tag t-agent">agent-reviewer</span> не пропустит карантин без причины</p>
+</div>
+</div>
+<p class="small" style="margin-top:18px"><b>Тесты не дробят ради матрицы:</b> один интеграционный тест может закрывать несколько шагов и даже два кейса — по метке на каждый; граничные значения — один <span class="mono">[Theory]</span>.</p>
+<p class="abbr"><b>C40213</b> — номер кейса в TestRail · <b>CI</b> — автопрогон тестов в GitLab · <b>pipeline</b> — один прогон сборки и тестов · <b>нестабилен</b> — тест упал, а при повторе прошёл · <b>карантин</b> — тест временно не учитывается, его шаги проверяются вручную · <b>Testcontainers</b> — запуск БД в контейнере для теста · <b>changes.md</b> — журнал изменений задачи · <b>метка</b> — атрибут Trait с номером кейса · <b>[Theory]</b> — один тест с набором входных данных</p>
+<aside>Что делать с тестом, который то падает, то проходит. Pipeline повторяет упавший помеченный тест один раз. Если при повторе он прошёл — это «нестабилен»: доверять ему нельзя, поэтому QA проверяет кейс целиком, а тест уходит разработчику. Если тест нестабилен снова, разработчик может перевести его в карантин. Тогда agent-tester записывает в матрицу причину и дату, а шаги, которые закрывал только этот тест, считаются непокрытыми: в примере кейс из «полностью» становится «частично», и на приёмке QA проверяет вручную шаг 2. Карантин без причины agent-reviewer не пропустит. Починили тест — поле убирают, статус пересчитывается. И отдельно: тесты не нужно дробить «по тесту на шаг» — один интеграционный тест может закрывать несколько шагов и кейсов.</aside>
 </section>
 
 <section id="map">
@@ -773,19 +819,19 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <section id="d3" class="has-abbr">
 <div class="head">
 <p class="eyebrow">ПОДРОБНО · СТАДИЯ 3 · ПРИЁМКА</p>
-<h2>Отчёт из CI → ручной остаток → результаты в TestRail</h2>
+<h2>Отчёт из CI → ручной остаток → TestRail</h2>
 </div>
 <table class="steps">
 <tr><th></th><th>КТО</th><th>ЧТО ДЕЛАЕТ</th><th>АРТЕФАКТ</th></tr>
-<tr><td class="n">1</td><td class="w"><span class="tag t-script">CI-джоба</span><span class="name">отчёт покрытия (SRE)</span></td><td>Соединяет матрицу, результаты тестов и названия кейсов из TestRail (только чтение); предупреждает о понижениях и расхождениях</td><td class="a"><code>coverage-report.html</code>, <code>coverage-report.json</code></td></tr>
+<tr><td class="n">1</td><td class="w"><span class="tag t-script">CI-джоба</span><span class="name">отчёт покрытия (SRE)</span></td><td>Матрица + результаты тестов + названия кейсов (TestRail — только чтение); повтор упавшего теста, понижения, карантин, расхождения меток</td><td class="a"><code>coverage-report.html</code>, <code>coverage-report.json</code></td></tr>
 <tr><td class="n">2</td><td class="w"><span class="tag t-human">человек</span><span class="name">QA</span></td><td>Открывает HTML из MR — видит, что осталось руками. Передаёт JSON для agent-qa</td><td class="a">—</td></tr>
-<tr><td class="n">3</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-qa · приёмка</span></td><td>Объём ручного прогона — по фактическому статусу кейса; красный CI — весь кейс вручную. Прогон на стенде, у каждого шага — источник: стенд или автотест</td><td class="a"><code>docs/reports/&lt;KEY&gt;/test-report.md</code></td></tr>
+<tr><td class="n">3</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-qa · приёмка</span></td><td>Объём ручного прогона — по статусу кейса и отчёту CI. Прогон на стенде; у каждого шага — источник: стенд или автотест</td><td class="a"><code>docs/reports/&lt;KEY&gt;/test-report.md</code></td></tr>
 <tr class="gate-row"><td class="n">4</td><td class="w"><span class="tag t-gate">HUMAN GATE</span><span class="name">QA</span></td><td>Подтверждает запись результатов и полей покрытия</td><td class="a">—</td></tr>
-<tr><td class="n">5</td><td class="w"><span class="tag t-script">скрипты testrail-api</span><span class="name">запускает agent-qa</span></td><td>Результат по кейсу с итогом каждого шага; <code>Dev coverage</code> и <code>Dev autotests</code> — по факту; чтение для сверки</td><td class="a">Результаты и поля в TestRail</td></tr>
+<tr><td class="n">5</td><td class="w"><span class="tag t-script">операции TestRail</span><span class="name">выполняет agent-qa</span></td><td>Результат по кейсу с итогом каждого шага; <code>Dev coverage</code> и <code>Dev autotests</code> — по факту; чтение для сверки</td><td class="a">Результаты и поля в TestRail</td></tr>
 <tr><td class="n">6</td><td class="w"><span class="tag t-human">человек</span><span class="name">QA</span></td><td>После релиза переносит кейсы из Change Request в функциональную секцию</td><td class="a">Кейс в базе регресса</td></tr>
 </table>
-<p class="abbr"><b>CI-джоба</b> — шаг pipeline, собирающий отчёт · <b>SRE</b> — инженеры инфраструктуры и CI · <b>MR</b> — Merge Request · <b>HTML / JSON</b> — отчёт для людей / для agent-qa · <b>HUMAN GATE</b> — агент ждёт «да» человека · <b>Dev coverage / Dev autotests</b> — новые поля кейса: статус покрытия / список тестов · <b>testrail-api</b> — набор скриптов для работы с API TestRail; их запускает сам agent-qa на компьютере того, кто его вызвал, под его учётной записью TestRail, запись — только после «да» человека</p>
-<aside>Стадия 3. Когда pipeline MR прошёл, CI-джоба, которую встроят SRE, собирает отчёт покрытия: берёт матрицу из репозитория, результаты тестов и названия кейсов из TestRail. В TestRail она ничего не пишет. QA открывает HTML по ссылке из MR и сразу видит ручной остаток, а JSON передаёт agent-qa — у agent-qa нет доступа к GitLab. agent-qa считает объём ручной проверки по фактическому статусу; если хоть один тест кейса красный — облегчения нет. После прогона, с согласия QA, результаты пишутся в TestRail, а в два новых поля — фактическое покрытие и список тестов. Перенос кейсов из Change Request в основную базу после релиза делает QA, как и сейчас.</aside>
+<p class="abbr"><b>CI-джоба</b> — шаг pipeline, собирающий отчёт · <b>SRE</b> — инженеры инфраструктуры и CI · <b>MR</b> — Merge Request · <b>HTML / JSON</b> — отчёт для людей / для agent-qa · <b>HUMAN GATE</b> — агент ждёт «да» человека · <b>Dev coverage / Dev autotests</b> — новые поля кейса · <b>операции TestRail</b> — чтение и запись кейсов и результатов: сейчас скилл testrail-api, потом TestRail MCP; под учётной записью вызвавшего · <b>MCP</b> — способ подключить к агенту внешний сервис</p>
+<aside>Стадия 3. Когда pipeline MR прошёл, CI-джоба, которую встроят SRE, собирает отчёт покрытия: берёт матрицу из репозитория, результаты тестов и названия кейсов из TestRail. В TestRail она ничего не пишет. QA открывает HTML по ссылке из MR и сразу видит ручной остаток, а JSON передаёт agent-qa — у agent-qa нет доступа к GitLab. agent-qa считает объём ручной проверки по фактическому статусу; если хоть один тест кейса красный или нестабильный, или метки расходятся с матрицей — облегчения нет; если тест в карантине, вручную идут его шаги. С TestRail agent-qa работает операциями: сейчас через скилл со скриптами, позже — через TestRail MCP, и процесс от этого не поменяется. После прогона, с согласия QA, результаты пишутся в TestRail, а в два новых поля — фактическое покрытие и список тестов. Перенос кейсов из Change Request в основную базу после релиза делает QA, как и сейчас.</aside>
 </section>
 
 <section id="casechange" class="has-abbr">
@@ -826,16 +872,16 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <section id="status" class="has-abbr">
 <div class="head">
 <p class="eyebrow">ГДЕ МЫ СЕЙЧАС</p>
-<h2>Процесс в агентах готов — осталось пилот и две внешние зависимости</h2>
+<h2>Процесс готов — осталось пилот и две зависимости</h2>
 </div>
 <div class="row">
-<div class="card"><p class="num">38 / 42</p><h3>задачи изменения выполнены</h3><p class="card-text">Агенты agent-analyst, agent-qa, agent-planner, agent-tester, agent-solution-architect, agent-spec-auditor, agent-reviewer, agent-teamlead; справочники, wiki-стандарты; порядок стадии 1 пересмотрен по ревью</p></div>
+<div class="card"><p class="num">46 / 49</p><h3>задачи изменения выполнены</h3><p class="card-text">Восемь агентов, справочники, норма покрытия — одна страница wiki. По ревью: стадия 1, файлы срезов, нестабильные тесты</p></div>
 <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:56px;height:56px;color:#B4521C" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><h3>Администратор TestRail</h3><p class="card-text">Поля кейса «Dev coverage» и «Dev autotests». Поле State не трогаем — оно занято автоматизацией QA</p></div>
-<div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:56px;height:56px;color:#B4521C" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><h3>SRE</h3><p class="card-text">Python-джоба отчёта покрытия в CI сервиса. Без неё процесс работает: QA смотрит pipeline сам</p></div>
+<div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:56px;height:56px;color:#B4521C" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><h3>SRE</h3><p class="card-text">Python-джоба отчёта покрытия в CI сервиса, с повтором упавшего теста. Без неё процесс работает: QA смотрит pipeline сам</p></div>
 </div>
 <p class="small">Ни одна внешняя зависимость не блокирует старт: без полей и без джобы всё работает по матрице в репозитории.</p>
-<p class="abbr"><b>agent-…</b> — ИИ-агенты AI SDLC · <b>wiki-стандарты</b> — правила команды в llm-wiki · <b>SRE</b> — инженеры инфраструктуры и CI · <b>CI</b> — автопрогон тестов в GitLab · <b>Dev coverage / Dev autotests</b> — новые поля кейса TestRail · <b>State</b> — существующее поле автоматизации QA</p>
-<aside>Статус. Изменение в агентах и стандартах реализовано: 38 из 42 задач, включая пересмотр по ревью — дизайн кейсов перенесён в сессию QA, появились файлы срезов. Осталось проверить скрипт создания секции на тестовом проекте TestRail. Осталось три вещи вне репозитория: администратор TestRail должен завести два поля для покрытия, SRE — встроить джобу отчёта, и нужен пилот на реальном эпике. Важно, что ничего из этого не блокирует старт: пока полей и отчёта нет, всё работает по матрице в репозитории, просто QA смотрит pipeline сам.</aside>
+<p class="abbr"><b>wiki</b> — база стандартов команды (llm-wiki) · <b>SRE</b> — инженеры инфраструктуры и CI · <b>CI</b> — автопрогон тестов в GitLab · <b>Dev coverage / Dev autotests</b> — новые поля кейса TestRail · <b>State</b> — существующее поле автоматизации QA</p>
+<aside>Статус. Изменение в агентах и стандартах реализовано: 46 из 49 задач, включая пересмотр по ревью: дизайн кейсов перенесён в сессию QA, появились файлы срезов, норма покрытия собрана на одной странице wiki, появились правила для нестабильных тестов. Осталось три вещи вне репозитория: администратор TestRail должен завести два поля для покрытия, SRE — встроить джобу отчёта с повтором упавших тестов, и нужен пилот на реальном эпике; в пилоте заодно проверим скрипт создания секции на тестовом проекте TestRail. Важно, что ничего из этого не блокирует старт: пока полей и отчёта нет, всё работает по матрице в репозитории, просто QA смотрит pipeline сам.</aside>
 </section>
 
 <section id="ask" class="dark has-abbr">
@@ -845,12 +891,12 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 </div>
 <div class="row">
 <div class="card"><h3>QA</h3><p class="card-text">Согласовать шкалу покрытия и правило облегчённой приёмки; после планирования запускать agent-qa в своей сессии и проводить Гейт 2</p></div>
-<div class="card"><h3>Разработчики</h3><p class="card-text">Метки TestRail в тестах, поиск существующих тестов вместо дублей, честная матрица по факту</p></div>
+<div class="card"><h3>Разработчики</h3><p class="card-text">Метки TestRail в тестах, поиск существующих тестов вместо дублей, один тест на несколько шагов, карантин нестабильных тестов с причиной</p></div>
 <div class="card"><h3>Аналитики</h3><p class="card-text">После agent-planner передать BRD и планы QA; кейсы входят в согласование планов</p></div>
 </div>
 <p class="lead">Предложение: выбрать эпик для пилота — [название эпика] — и через [N недель] разобрать, сколько ручной работы сэкономили.</p>
-<p class="abbr"><b>QA</b> — инженер по тестированию (человек) · <b>agent-qa</b> — ИИ-агент тест-кейсов и приёмки · <b>agent-planner</b> — ИИ-агент планирования · <b>сессия</b> — запуск агента человеком под его учётной записью · <b>Гейт 2</b> — согласование людьми планов, кейсов и покрытия · <b>BRD</b> — документ бизнес-требований · <b>эпик</b> — крупная задача Jira, которая делится на срезы</p>
-<aside>И что нужно от вас. QA — согласовать шкалу и правило облегчённой приёмки, это ключевое доверие во всей схеме, и включаться в стадию 1 отдельным запуском agent-qa после планирования. Разработчикам — ставить метки и не плодить дубли. Аналитикам — после планирования передавать BRD и планы QA: сами они agent-qa не запускают, у них нет доступа к TestRail. Предлагаю выбрать один эпик для пилота и после него посмотреть на цифры: сколько кейсов закрылось автотестами и сколько ручной проверки мы сэкономили. Вопросы?</aside>
+<p class="abbr"><b>QA</b> — инженер по тестированию (человек) · <b>agent-qa</b> — ИИ-агент тест-кейсов и приёмки · <b>agent-planner</b> — ИИ-агент планирования · <b>сессия</b> — запуск агента человеком под его учётной записью · <b>Гейт 2</b> — согласование людьми планов, кейсов и покрытия · <b>BRD</b> — документ бизнес-требований · <b>эпик</b> — крупная задача Jira, которая делится на срезы · <b>карантин</b> — нестабильный тест временно не учитывается, его шаги проверяются вручную</p>
+<aside>И что нужно от вас. QA — согласовать шкалу и правило облегчённой приёмки, это ключевое доверие во всей схеме, и включаться в стадию 1 отдельным запуском agent-qa после планирования. Разработчикам — ставить метки, не плодить дубли и не дробить тесты ради матрицы, а нестабильный тест переводить в карантин с причиной, а не прятать. Аналитикам — после планирования передавать BRD и планы QA: сами они agent-qa не запускают, у них нет доступа к TestRail. Предлагаю выбрать один эпик для пилота и после него посмотреть на цифры: сколько кейсов закрылось автотестами и сколько ручной проверки мы сэкономили. Вопросы?</aside>
 </section>
 </div>
 <div id="notes"></div>
