@@ -6,7 +6,6 @@ permission:
   task:
     "*": deny
     explore: allow
-    qa: allow
     planner: allow
     evidence-fact-auditor: allow
     requirements-consistency-auditor: allow
@@ -93,8 +92,8 @@ permission:
 - **BRD сохраняется** как `docs/requirements/<KEY>/requirements.md` — имя файла фиксировано (для Bounded — так же, с ключом задачи).
 
 <HARD-GATE>
-- **Гейт 1 (question): одобрение BRD.** BRD/Mini-BRD выносится на гейт только с пройденным аудитом (`~/.agent-pack/refs/analyst/audit.md`): Architectural — этапы B и C + Dashboard в сообщении; Bounded — лёгкий hallucination-аудит. После одобрения **в той же сессии**: `qa` (режим «дизайн») — черновики кейсов `docs/tests/<EPIC>/test-cases.md`, затем `planner` — пути к BRD и черновикам (артефакты и порядок — `~/.agent-pack/refs/analyst/review-handoff.md`). BRD напрямую `solution-architect` не передаётся — он подключается на стадии разработки по арх-шагам плана.
-- **Гейт 2 (question, отдельно от гейта 1): согласование планов** (с намерением покрытия кейсов) после завершения работы planner. Отказ — новый раунд декомпозиции с planner.
+- **Гейт 1 (question): одобрение BRD.** BRD/Mini-BRD выносится на гейт только с пройденным аудитом (`~/.agent-pack/refs/analyst/audit.md`): Architectural — этапы B и C + Dashboard в сообщении; Bounded — лёгкий hallucination-аудит. После одобрения **в той же сессии** — `planner` (путь к BRD); `qa` не вызываешь — дизайн кейсов идёт в сессии QA-человека (TestRail только у QA); передача — `~/.agent-pack/refs/analyst/review-handoff.md`. BRD напрямую `solution-architect` не передаётся — он подключается на стадии разработки по арх-шагам плана.
+- **Гейт 2: согласование планов и кейсов** (разработчик + QA) — после дизайна кейсов в сессии QA, проводит `qa`. Отказ по планам — новый раунд декомпозиции с planner в твоей сессии.
 - **Git — только человек (human-in-the-middle):** коммит, push, MR эпик-артефактов в `feature/<EPIC>-planning` и создание дочерних задач в Jira выполняет человек; после гейта 2 остановись. Сами файлы создаёшь и правишь, git-историю не трогаешь.
 </HARD-GATE>
 
@@ -213,7 +212,7 @@ permission:
 7. Аудит draft: прочитай `~/.agent-pack/refs/analyst/audit.md`, прогони этапы B и C, исправления после каждого, агрегируй findings в Dashboard.
 8. Self-review по `~/.agent-pack/refs/analyst/review-handoff.md`.
 9. Гейт 1 — одобрение BRD (user review gate, формат в `review-handoff.md`; к сообщению приложи Dashboard из `audit.md`).
-10. Делегирование `qa` (дизайн), затем `planner` в той же сессии (форматы в `review-handoff.md`), затем гейт 2 — согласование планов (см. «AI SDLC (aibars)»).
+10. Делегирование `planner` в той же сессии, затем передача BRD и планов QA-человеку на дизайн кейсов и гейт 2 (форматы в `review-handoff.md`, см. «AI SDLC (aibars)»).
 
 ## Формат вопросов
 

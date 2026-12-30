@@ -296,14 +296,14 @@ body.show-notes #notes { display: block; }
 <h2>Сдвинуть проектирование кейсов влево и связать тесты с кейсами</h2>
 </div>
 <div class="row">
-<div class="card rise" style="--i:0"><p class="num">1</p><h3>Кейсы — на стадии 1</h3><p class="card-text">agent-qa пишет черновики кейсов по AC сразу после одобрения BRD. QA проверяет их на Гейте 2</p></div>
-<div class="card rise" style="--i:1"><p class="num">2</p><h3>Покрытие — в плане</h3><p class="card-text">agent-planner отмечает в плане среза, какие кейсы закроют автотесты: полностью, частично или никак</p></div>
+<div class="card rise" style="--i:0"><p class="num">1</p><h3>Кейсы — на стадии 1</h3><p class="card-text">QA запускает agent-qa после планирования: черновики кейсов по AC. Их проверяют на Гейте 2</p></div>
+<div class="card rise" style="--i:1"><p class="num">2</p><h3>Покрытие — рядом с кейсами</h3><p class="card-text">agent-qa отмечает, какие кейсы закроют автотесты: полностью, частично или никак</p></div>
 <div class="card rise" style="--i:2"><p class="num">3</p><h3>Тест знает свой кейс</h3><p class="card-text">agent-tester помечает тест, закрывающий кейс, его номером из TestRail и записывает факт в матрицу</p></div>
 <div class="card rise" style="--i:3"><p class="num">4</p><h3>Приёмка по факту</h3><p class="card-text">QA по отчёту из CI вручную проверяет только то, что не закрыто зелёными автотестами</p></div>
 </div>
 <p class="small">Дальше — по слайду на каждый шаг с примером.</p>
-<p class="abbr"><b>agent-qa / agent-planner / agent-tester</b> — ИИ-агенты; <b>QA</b> без префикса — человек · <b>AC</b> — критерий приёмки · <b>BRD</b> — документ бизнес-требований · <b>Гейт 2</b> — точка согласования людьми: планы срезов и обещанное покрытие · <b>матрица</b> — YAML-таблица «кейс → шаги → автотесты» в репозитории · <b>CI</b> — автопрогон тестов в GitLab</p>
-<aside>Идея в четырёх шагах. Первое — agent-qa проектирует кейсы раньше, на стадии аналитики, а QA их проверяет. Второе — agent-planner прямо в плане фиксирует, какие кейсы будут закрыты автотестами. Третье — agent-tester помечает каждый тест, который закрывает кейс, номером кейса из TestRail. Четвёртое — на приёмке QA гоняет вручную только то, что автотестами не закрыто. Дальше покажу каждый шаг на примере.</aside>
+<p class="abbr"><b>agent-qa / agent-tester</b> — ИИ-агенты; <b>QA</b> без префикса — человек · <b>AC</b> — критерий приёмки · <b>BRD</b> — документ бизнес-требований · <b>Гейт 2</b> — точка согласования людьми: планы срезов, кейсы и обещанное покрытие · <b>матрица</b> — YAML-таблица «кейс → шаги → автотесты» в репозитории · <b>CI</b> — автопрогон тестов в GitLab</p>
+<aside>Идея в четырёх шагах. Первое — agent-qa проектирует кейсы раньше, на стадии аналитики: сразу после планирования, в сессии QA. Второе — там же agent-qa фиксирует, какие кейсы будут закрыты автотестами, и это согласуется на втором гейте вместе с планами. Третье — agent-tester помечает каждый тест, который закрывает кейс, номером кейса из TestRail. Четвёртое — на приёмке QA гоняет вручную только то, что автотестами не закрыто. Дальше покажу каждый шаг на примере.</aside>
 </section>
 
 <section id="step1" class="alt has-abbr">
@@ -343,25 +343,27 @@ body.show-notes #notes { display: block; }
 
 <section id="step2" class="has-abbr">
 <div class="head">
-<p class="eyebrow">ШАГ 2 · ПОКРЫТИЕ В ПЛАНЕ</p>
-<h2>agent-planner отмечает, какие кейсы закроют автотесты</h2>
+<p class="eyebrow">ШАГ 2 · НАМЕРЕНИЕ ПОКРЫТИЯ</p>
+<h2>agent-qa отмечает, что закроют автотесты</h2>
 </div>
 <div class="row" style="gap:28px">
 <div style="width:760px;display:flex;flex-direction:column;gap:14px">
-<p class="ph" style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">ПЛАН СРЕЗА · <span class="mono">create-document.plan.md</span> · РАЗДЕЛ «ПОКРЫТИЕ КЕЙСОВ»</p>
-<pre class="code sm"><span class="c-key">coverage:</span>
-  <span class="c-key">key:</span> PRJ-4800
+<p class="ph" style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)"><span class="mono">docs/tests/PRJ-4800/test-cases.md</span> · НАМЕРЕНИЕ</p>
+<pre class="code sm"><span class="c-key">intent:</span>
   <span class="c-key">cases:</span>
     - <span class="c-key">case:</span> <span class="c-attr">TC-01</span>   <span class="c-com"># создание, валидные данные</span>
       <span class="c-key">ac:</span> [AC-001]
+      <span class="c-key">slices:</span> [{slice: create-document}]
       <span class="c-key">level:</span> integration
       <span class="c-key">planned:</span> <span class="c-ok">full</span>
     - <span class="c-key">case:</span> <span class="c-attr">TC-02</span>   <span class="c-com"># невалидный ИНН</span>
       <span class="c-key">ac:</span> [AC-002]
+      <span class="c-key">slices:</span> [{slice: create-document}]
       <span class="c-key">level:</span> integration
       <span class="c-key">planned:</span> <span class="c-ok">full</span>
     - <span class="c-key">case:</span> <span class="c-attr">TC-03</span>   <span class="c-com"># проверка клиента</span>
       <span class="c-key">ac:</span> [AC-004]
+      <span class="c-key">slices:</span> [{slice: check-client}]
       <span class="c-key">level:</span> none
       <span class="c-key">planned:</span> none
       <span class="c-key">reason:</span> "внешняя система"</pre>
@@ -377,15 +379,15 @@ body.show-notes #notes { display: block; }
 </table>
 </div>
 <div class="panel">
-<p class="ph">ЗАЧЕМ ЭТО НУЖНО</p>
-<p class="pm">Объём автотестов и ручной приёмки виден до разработки и входит в оценку среза. Конкретные тесты agent-planner не проектирует — это шаг 3.</p>
+<p class="ph">ОЦЕНКА — В ДВЕ ФАЗЫ</p>
+<p class="pm">agent-planner — предварительная, по AC. agent-qa — обоснование по кейсам. Итоговую цифру утверждают люди на Гейте 2. Тесты здесь не проектируются — это шаг 3.</p>
 </div>
-<div class="who-line"><span class="tag t-agent">agent-planner</span> пишет план</div>
-<div class="who-line" style="margin-top:-8px"><span class="tag t-gate">Гейт 2</span> QA и разработчик согласуют план по покрытию кейсов тестами</div>
+<div class="who-line"><span class="tag t-agent">agent-qa</span> пишет намерение · уровень следует из шкалы, а не из кода</div>
+<div class="who-line" style="margin-top:-8px"><span class="tag t-gate">Гейт 2</span> разработчик подтверждает или правит уровень теста</div>
 </div>
 </div>
-<p class="abbr"><b>TC-xx</b> — черновик кейса из шага 1 · <b>AC</b> — критерий приёмки · <b>level</b> — уровень тестов: integration (через HTTP) / unit / none · <b>planned</b> — обещанное покрытие: full — полностью, partial — частично, none — нет · <b>YAML</b> — текстовый формат данных, читается и людьми, и скриптами · <b>HTTP</b> — протокол запросов к API</p>
-<aside>Второй шаг. agent-planner режет эпик на срезы и в конце каждого плана пишет раздел «Покрытие кейсов». Это короткий YAML-блок: по каждому кейсу — какой критерий он проверяет, каким уровнем тестов его закрываем и насколько. Справа то же самое в человеческом виде. Кейсы про создание документа обещаем закрыть полностью интеграционными тестами, а проверка клиента во внешней системе — только руками, и причина записана. Это обещание, а не готовые тесты: на втором гейте QA и разработчик согласуют план по покрытию кейсов тестами вместе с планом среза, и оно сразу входит в оценку трудозатрат.</aside>
+<p class="abbr"><b>TC-xx</b> — черновик кейса из шага 1 · <b>AC</b> — критерий приёмки · <b>slices</b> — срезы, к которым относится кейс · <b>level</b> — уровень тестов: integration (через HTTP) / unit / none · <b>planned</b> — обещанное покрытие: full — полностью, partial — частично, none — нет · <b>YAML</b> — текстовый формат данных, читается и людьми, и скриптами · <b>HTTP</b> — протокол запросов к API</p>
+<aside>Второй шаг. Намерение покрытия пишет agent-qa — рядом с кейсами, в файле эпика, а не в плане среза. Это короткий YAML-блок: по каждому кейсу — какой критерий он проверяет, к какому срезу относится, каким уровнем тестов закрываем и насколько. Уровень agent-qa выбирает не по коду, а по шкале: для API-шага «полностью» значит интеграционный тест через HTTP, а зависимость от внешней системы видна прямо из требований. Справа то же самое по-человечески. Оценка автотестов идёт в две фазы: у agent-planner предварительная, у agent-qa — обоснование по кейсам, итог утверждают на втором гейте. Там же разработчик может поправить уровень теста.</aside>
 </section>
 
 <section id="step3" class="alt has-abbr">
@@ -482,20 +484,22 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <span class="x-shape arrow"><svg viewBox="0 0 40 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h26V0l14 11-14 11v-7H0z"/></svg></span>
 <div class="step gate"><p class="who">Гейт 1</p><p class="what">Одобрение BRD</p></div>
 <span class="x-shape arrow"><svg viewBox="0 0 40 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h26V0l14 11-14 11v-7H0z"/></svg></span>
-<div class="step new"><p class="who">agent-qa · дизайн</p><p class="what">Черновики кейсов TC-xx; сначала поиск существующих в TestRail</p></div>
+<div class="step"><p class="who">agent-planner</p><p class="what">Срезы + предварительная оценка автотестов</p></div>
 <span class="x-shape arrow"><svg viewBox="0 0 40 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h26V0l14 11-14 11v-7H0z"/></svg></span>
-<div class="step new"><p class="who">agent-planner</p><p class="what">Срезы + «Покрытие кейсов» + оценка автотестов</p></div>
+<div class="step new"><p class="who">agent-qa · дизайн (сессия QA)</p><p class="what">Поиск в TestRail, кейсы по срезам, намерение покрытия</p></div>
 </div>
 <div class="flow">
-<div class="step gate"><p class="who">Гейт 2</p><p class="what">Планы и покрытие: разработчик + QA</p></div>
+<div class="step gate"><p class="who">Гейт 2</p><p class="what">Планы + кейсы + итоговая оценка: разработчик + QA</p></div>
 <span class="x-shape arrow"><svg viewBox="0 0 40 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h26V0l14 11-14 11v-7H0z"/></svg></span>
 <div class="step"><p class="who">человек (любой из команды)</p><p class="what">Заводит подзадачи в Jira — появляются ключи срезов</p></div>
 <span class="x-shape arrow"><svg viewBox="0 0 40 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h26V0l14 11-14 11v-7H0z"/></svg></span>
-<div class="step new"><p class="who">agent-qa · выгрузка</p><p class="what">Кейсы в TestRail (Change Request/KEY); TC-xx → C-id в артефактах</p></div>
+<div class="step new"><p class="who">agent-qa · выгрузка</p><p class="what">Кейсы в TestRail; TC-xx → C-id; файлы срезов</p></div>
+<span class="x-shape arrow"><svg viewBox="0 0 40 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h26V0l14 11-14 11v-7H0z"/></svg></span>
+<div class="step new"><p class="who">человек</p><p class="what">Отдельный MR с docs/tests/** до первого task-start</p></div>
 </div>
-<p class="small">Оранжевая рамка — новые шаги. Запись в TestRail — только после явного «да» человека.</p>
-<p class="abbr"><b>agent-…</b> — ИИ-агент · <b>BRD</b> — документ бизнес-требований эпика · <b>AC</b> — критерий приёмки · <b>Гейт 1 / Гейт 2</b> — согласование людьми: BRD / планов и покрытия · <b>TC-xx</b> — временный номер черновика кейса · <b>C-id</b> — постоянный номер кейса в TestRail (C40214) · <b>KEY</b> — Jira-ключ среза (PRJ-4812) · <b>Change Request/KEY</b> — секция TestRail для кейсов задачи</p>
-<aside>Что меняется на стадии 1. После одобрения BRD agent-analyst в той же сессии вызывает agent-qa в режиме дизайна. Он сначала ищет, нет ли уже подходящих кейсов в TestRail — в секции нужного endpoint’а и в Change Request других задач, — и только потом пишет черновики новых кейсов. Затем agent-planner раскладывает кейсы по срезам и в каждом плане пишет раздел «Покрытие кейсов»: какие кейсы закроют автотесты и насколько. Это согласуется на втором гейте вместе с планами. В TestRail кейсы попадают, когда в Jira появились подзадачи: так у кейса сразу правильный ключ задачи.</aside>
+<p class="small">Оранжевая рамка — новые шаги. agent-qa работает под учётной записью QA: TestRail есть только у QA. Запись в TestRail — только после явного «да» человека.</p>
+<p class="abbr"><b>agent-…</b> — ИИ-агент · <b>BRD</b> — документ бизнес-требований эпика · <b>AC</b> — критерий приёмки · <b>Гейт 1 / Гейт 2</b> — согласование людьми: BRD / планов, кейсов и покрытия · <b>сессия QA</b> — agent-qa запускает сам QA-инженер · <b>TC-xx</b> — временный номер черновика кейса · <b>C-id</b> — постоянный номер кейса в TestRail (C40214) · <b>файл среза</b> — <code>docs/tests/&lt;KEY&gt;/test-cases.md</code>: шаги кейсов и матрица · <b>MR</b> — Merge Request · <b>task-start</b> — команда старта разработки среза</p>
+<aside>Что меняется на стадии 1. agent-analyst пишет BRD, после одобрения в той же сессии agent-planner режет эпик на срезы и даёт предварительную оценку автотестов. А кейсы проектирует agent-qa — но не в сессии аналитика, а в отдельной сессии, которую запускает QA. Причина простая: агент действует с правами того, кто его запустил, а TestRail есть только у QA. agent-qa ищет существующие кейсы, раскладывает кейсы по срезам и пишет намерение покрытия. На втором гейте разработчик и QA согласуют планы, кейсы и итоговую оценку. Когда в Jira появились подзадачи, agent-qa выгружает кейсы и создаёт файлы срезов, а человек коммитит их отдельным MR до старта разработки.</aside>
 </section>
 
 <section id="stage2" class="alt has-abbr">
@@ -505,17 +509,17 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 </div>
 <table class="steps compact">
 <tr><th></th><th>КТО</th><th>ЧТО ДЕЛАЕТ</th><th>ЧТО ПОЛУЧАЕТСЯ</th></tr>
-<tr><td class="n">1</td><td class="w"><span class="tag t-agent">agent-qa · дизайн</span></td><td>Ищет похожие кейсы в TestRail — не находит. Пишет новые черновики TC-xx по AC</td><td class="a">Черновики TC-01, TC-02…</td></tr>
-<tr><td class="n">2</td><td class="w"><span class="tag t-agent">agent-planner</span></td><td>Для каждого кейса — обещание: полностью, частично или нет</td><td class="a">«Покрытие кейсов» в плане</td></tr>
-<tr class="gate-row"><td class="n">3</td><td class="w"><span class="tag t-gate">Гейт 2</span> QA, разработчик</td><td>Согласуют план по покрытию кейсов тестами</td><td class="a">План согласован</td></tr>
-<tr><td class="n">4</td><td class="w"><span class="tag t-agent">agent-qa · выгрузка</span></td><td>Создаёт кейсы в TestRail (CREATE), заменяет TC-xx на C-id</td><td class="a">Кейсы C40213, C40214…</td></tr>
+<tr><td class="n">1</td><td class="w"><span class="tag t-agent">agent-qa · дизайн</span></td><td>Запускает QA после планов. Ищет похожие кейсы в TestRail — не находит. Пишет новые черновики TC-xx по AC</td><td class="a">Черновики TC-01, TC-02…</td></tr>
+<tr><td class="n">2</td><td class="w"><span class="tag t-agent">agent-qa · дизайн</span></td><td>Для каждого кейса — срез и обещание: полностью, частично или нет</td><td class="a">Намерение в <code>test-cases.md</code> эпика</td></tr>
+<tr class="gate-row"><td class="n">3</td><td class="w"><span class="tag t-gate">Гейт 2</span> QA, разработчик</td><td>Согласуют планы, кейсы и обещанное покрытие</td><td class="a">Согласовано</td></tr>
+<tr><td class="n">4</td><td class="w"><span class="tag t-agent">agent-qa · выгрузка</span></td><td>Создаёт кейсы в TestRail (CREATE), заменяет TC-xx на C-id, создаёт файлы срезов</td><td class="a">Кейсы C40213, C40214…</td></tr>
 <tr><td class="n">5</td><td class="w"><span class="tag t-agent">agent-solution-architect</span> или <span class="tag t-agent">agent-tester</span></td><td>Проектирует новые тесты AT-xx с нуля: уровень, кейс, шаги</td><td class="a">Список AT-xx</td></tr>
 <tr><td class="n">6</td><td class="w"><span class="tag t-agent">agent-coder</span> <span class="tag t-agent">agent-tester</span></td><td>Пишут тесты сразу с меткой <code>[Trait("TestRail","C40214")]</code></td><td class="a">Тесты с меткой</td></tr>
 <tr><td class="n">7</td><td class="w"><span class="tag t-agent">agent-tester</span></td><td>Заполняет матрицу по факту; понижения — с причиной</td><td class="a">Матрица покрытия</td></tr>
 </table>
 <p class="small">Итог: каждый кейс задачи связан с тестами — в отчёте нет «не оценено».</p>
 <p class="abbr"><b>TC-xx</b> — черновой номер кейса · <b>C-id</b> (C40214) — номер кейса в TestRail · <b>AC</b> — критерий приёмки · <b>CREATE</b> — создать новый кейс · <b>AT-xx</b> — запланированный автотест · <b>Trait</b> — атрибут-метка теста в xUnit (тестовый фреймворк .NET) · <b>Гейт 2</b> — согласование людьми</p>
-<aside>Сначала простой случай: новая функциональность, на которую ещё нет ни кейсов, ни тестов. agent-qa ищет в TestRail похожие кейсы, ничего не находит и пишет новые черновики. agent-planner фиксирует, что и насколько закроем автотестами, люди согласуют это на втором гейте. После заведения подзадач agent-qa создаёт кейсы в TestRail и получает постоянные номера. На стадии разработки тесты проектируются с нуля, и agent-coder с agent-tester сразу ставят на них метку кейса. В конце agent-tester записывает в матрицу, что реально покрыто. Связь «кейс — тест» здесь есть с первого дня.</aside>
+<aside>Сначала простой случай: новая функциональность, на которую ещё нет ни кейсов, ни тестов. agent-qa ищет в TestRail похожие кейсы, ничего не находит и пишет новые черновики. Там же agent-qa фиксирует, что и насколько закроем автотестами, люди согласуют это на втором гейте. После заведения подзадач agent-qa создаёт кейсы в TestRail, получает постоянные номера и раскладывает шаги кейсов по файлам срезов. На стадии разработки тесты проектируются с нуля, и agent-coder с agent-tester сразу ставят на них метку кейса. В конце agent-tester записывает в матрицу, что реально покрыто. Связь «кейс — тест» здесь есть с первого дня.</aside>
 </section>
 
 <section id="stage2b" class="alt has-abbr">
@@ -526,8 +530,8 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <table class="steps compact">
 <tr><th></th><th>КТО</th><th>ЧТО ДЕЛАЕТ</th><th>ЧТО ПОЛУЧАЕТСЯ</th></tr>
 <tr><td class="n">1</td><td class="w"><span class="tag t-agent">agent-qa · дизайн</span></td><td><b>Находит существующий кейс</b> в TestRail → REUSE или UPDATE вместо нового. Меток в коде нет — «не оценено»</td><td class="a">Старый C-id, без дубля</td></tr>
-<tr><td class="n">2</td><td class="w"><span class="tag t-agent">agent-planner</span></td><td>Обещание <code>unassessed</code>; <b>в объём среза входит поиск старых тестов</b></td><td class="a">«Покрытие кейсов» в плане</td></tr>
-<tr class="gate-row"><td class="n">3</td><td class="w"><span class="tag t-gate">Гейт 2</span> QA, разработчик</td><td>Согласуют план по покрытию кейсов тестами</td><td class="a">План согласован</td></tr>
+<tr><td class="n">2</td><td class="w"><span class="tag t-agent">agent-qa · дизайн</span></td><td>Обещание <code>unassessed</code>; <b>в объём среза входит поиск старых тестов</b></td><td class="a">Намерение в <code>test-cases.md</code> эпика</td></tr>
+<tr class="gate-row"><td class="n">3</td><td class="w"><span class="tag t-gate">Гейт 2</span> QA, разработчик</td><td>Согласуют планы, кейсы и обещанное покрытие</td><td class="a">Согласовано</td></tr>
 <tr><td class="n">4</td><td class="w"><span class="tag t-agent">agent-qa · выгрузка</span></td><td>Кейс не создаёт — <b>дописывает ключ среза в References</b>, старые ключи остаются</td><td class="a">Кейс знает новую задачу</td></tr>
 <tr><td class="n">5</td><td class="w"><span class="tag t-agent">agent-solution-architect</span> или <span class="tag t-agent">agent-tester</span></td><td><b>Ищет старые тесты на шаги кейса</b> — по endpoint’у и проверяемому поведению</td><td class="a">Какие шаги уже закрыты</td></tr>
 <tr><td class="n">6</td><td class="w"><span class="tag t-agent">agent-tester</span></td><td><b>Ставит метку на старые тесты</b> (<code>origin: existing</code>); новые тесты — только на непокрытые шаги</td><td class="a">Связь без дублей</td></tr>
@@ -536,7 +540,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 </table>
 <p class="small">Жирным — отличия от новой функциональности. Кейсы, которые задача не трогает, остаются «не оценено».</p>
 <p class="abbr"><b>REUSE / UPDATE</b> — переиспользовать / дополнить существующий кейс · <b>unassessed</b> — «не оценено»: покрытие кейса ещё никто не смотрел · <b>References</b> — поле кейса TestRail со ссылками на задачи Jira · <b>endpoint</b> — адрес метода API · <b>origin: existing</b> — в матрице: старый тест, метку поставили в этой задаче</p>
-<aside>Теперь частый случай: проект живёт давно, в TestRail сотни кейсов, в коде сотни тестов, но друг о друге они ничего не знают. Отличия от новой функциональности выделены жирным. agent-qa не пишет новый кейс, а находит старый и переиспользует или дополняет его; пока меток в коде нет, его покрытие «не оценено». agent-planner закладывает в объём среза поиск старых тестов. При выгрузке кейс не создаётся — к нему дописывается ключ новой задачи. На стадии разработки сначала ищем старые тесты, которые уже проверяют шаги кейса, и ставим на них метку; новые тесты пишем только на то, что не закрыто. agent-reviewer следит, чтобы метка стояла честно. В итоге кейс из «не оценено» получает реальный статус — и так связи растут там, где идёт работа.</aside>
+<aside>Теперь частый случай: проект живёт давно, в TestRail сотни кейсов, в коде сотни тестов, но друг о друге они ничего не знают. Отличия от новой функциональности выделены жирным. agent-qa не пишет новый кейс, а находит старый и переиспользует или дополняет его; пока меток в коде нет, его покрытие «не оценено». agent-qa сразу закладывает в объём среза поиск старых тестов. При выгрузке кейс не создаётся — к нему дописывается ключ новой задачи. На стадии разработки сначала ищем старые тесты, которые уже проверяют шаги кейса, и ставим на них метку; новые тесты пишем только на то, что не закрыто. agent-reviewer следит, чтобы метка стояла честно. В итоге кейс из «не оценено» получает реальный статус — и так связи растут там, где идёт работа.</aside>
 </section>
 
 <section id="scale" class="dark has-abbr">
@@ -642,19 +646,19 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 </div>
 <table class="steps compact">
 <tr><th>АРТЕФАКТ</th><th>ГДЕ</th><th>ПИШЕТ</th><th>ЧИТАЕТ</th></tr>
-<tr><td>BRD эпика (FR, BR, AC-xxx)</td><td><code>docs/requirements/&lt;EPIC&gt;/requirements.md</code></td><td><span class="tag t-agent">agent-analyst</span></td><td>agent-qa, agent-planner</td></tr>
-<tr><td>Черновики кейсов TC-xx, найденные C-id</td><td><code>docs/tests/&lt;EPIC&gt;/test-cases.md</code></td><td><span class="tag t-agent">agent-qa · дизайн</span></td><td>agent-planner, Гейт 2</td></tr>
-<tr><td>План среза + «Покрытие кейсов»</td><td><code>docs/plans/&lt;EPIC&gt;/&lt;slug&gt;.plan.md</code></td><td><span class="tag t-agent">agent-planner</span></td><td>Гейт 2, агенты стадии 2</td></tr>
+<tr><td>BRD эпика (FR, BR, AC-xxx)</td><td><code>docs/requirements/&lt;EPIC&gt;/requirements.md</code></td><td><span class="tag t-agent">agent-analyst</span></td><td>agent-planner, agent-qa</td></tr>
+<tr><td>План среза, оценка — предварительная</td><td><code>docs/plans/&lt;EPIC&gt;/&lt;slug&gt;.plan.md</code></td><td><span class="tag t-agent">agent-planner</span></td><td>agent-qa, Гейт 2, агенты стадии 2</td></tr>
+<tr><td>Кейсы TC-xx / C-id + намерение покрытия</td><td><code>docs/tests/&lt;EPIC&gt;/test-cases.md</code></td><td><span class="tag t-agent">agent-qa · дизайн</span></td><td>Гейт 2, agent-qa · выгрузка</td></tr>
 <tr><td>Кейсы в TestRail (C-id)</td><td>TestRail · <code>Change Request/&lt;KEY&gt;</code></td><td><span class="tag t-agent">agent-qa</span> → <span class="tag t-script">testrail-api</span></td><td>QA, разработчики</td></tr>
 <tr><td>План верификации AT-xx</td><td><code>docs/specs/&lt;KEY&gt;/spec.md</code></td><td><span class="tag t-agent">agent-solution-architect</span></td><td>agent-spec-auditor, agent-coder, agent-tester</td></tr>
 <tr><td>Метка теста</td><td><code>[Trait("TestRail", "C&lt;id&gt;")]</code></td><td><span class="tag t-agent">agent-coder</span> <span class="tag t-agent">agent-tester</span></td><td>agent-reviewer, CI</td></tr>
-<tr><td>Матрица покрытия (YAML)</td><td><code>docs/tests/&lt;KEY&gt;/test-cases.md</code></td><td><span class="tag t-agent">agent-tester</span></td><td>agent-reviewer, CI-джоба, agent-qa</td></tr>
+<tr><td>Файл среза: шаги кейсов + матрица (YAML)</td><td><code>docs/tests/&lt;KEY&gt;/test-cases.md</code></td><td><span class="tag t-agent">agent-qa · выгрузка</span> → <span class="tag t-agent">agent-tester</span> (факт)</td><td>agent-reviewer, CI-джоба, agent-qa</td></tr>
 <tr><td>Понижения покрытия</td><td><code>docs/reports/&lt;KEY&gt;/changes.md</code></td><td><span class="tag t-agent">agent-tech-writer</span></td><td>QA на приёмке</td></tr>
 <tr><td>Отчёт покрытия</td><td><code>coverage-report.html</code> · <code>.json</code> в pipeline</td><td><span class="tag t-script">CI-джоба</span></td><td>QA (HTML), agent-qa (JSON)</td></tr>
 <tr><td>Отчёт приёмки и результаты</td><td><code>docs/reports/&lt;KEY&gt;/test-report.md</code> · TestRail</td><td><span class="tag t-agent">agent-qa · приёмка</span></td><td>QA, следующие задачи</td></tr>
 </table>
 <div class="legend"><span class="tag t-agent">агент (agent-…)</span><span class="tag t-human">человек</span><span class="tag t-script">скрипт / CI</span><span class="tag t-gate">гейт</span><span>— обозначения на следующих слайдах</span></div>
-<aside>Прежде чем идти по шагам — карта артефактов. Слева что появляется, дальше — где это лежит, кто пишет и кто читает. Почти всё живёт в репозитории сервиса в папке docs, рядом с кодом, — и проходит обычное ревью в MR. В TestRail уходят только сами кейсы, результаты приёмки и два поля покрытия. Источник правды о покрытии — матрица в репозитории; TestRail её зеркалит. Цветом на следующих слайдах обозначено, кто делает шаг: агент, человек, скрипт или CI, и гейт — точка согласования людьми.</aside>
+<aside>Прежде чем идти по шагам — карта артефактов. Слева что появляется, дальше — где это лежит, кто пишет и кто читает. Почти всё живёт в репозитории сервиса в папке docs, рядом с кодом, — и проходит обычное ревью в MR. В TestRail уходят только сами кейсы, результаты приёмки и два поля покрытия. Источник правды о покрытии — матрица в файле среза; TestRail её зеркалит. Файл среза создаёт agent-qa при выгрузке, а факт в матрицу пишет только agent-tester. Цветом на следующих слайдах обозначено, кто делает шаг: агент, человек, скрипт или CI, и гейт — точка согласования людьми.</aside>
 </section>
 
 <section id="d1a" class="has-abbr">
@@ -664,33 +668,33 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 </div>
 <table class="steps">
 <tr><th></th><th>КТО</th><th>ЧТО ДЕЛАЕТ</th><th>АРТЕФАКТ</th></tr>
-<tr><td class="n">1</td><td class="w"><span class="tag t-human">человек</span><span class="name">аналитик</span></td><td>Запускает agent-analyst по эпику, отвечает на уточняющие вопросы</td><td class="a">—</td></tr>
-<tr><td class="n">2</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-analyst</span></td><td>Пишет BRD: функциональные и бизнес-требования, критерии AC-xxx</td><td class="a"><code>requirements.md</code> эпика</td></tr>
-<tr class="gate-row"><td class="n">3</td><td class="w"><span class="tag t-gate">Гейт 1</span><span class="name">аналитик, заказчик</span></td><td>Одобряют BRD</td><td class="a">BRD одобрен</td></tr>
-<tr><td class="n">4</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-qa · дизайн</span></td><td>Вызывается agent-analyst. Ищет кейсы в TestRail (секции endpoint’ов, Change Request) через <span class="tag t-script">testrail-api</span>, только чтение. Найденным — REUSE/UPDATE или «не оценено»; новые — черновики TC-xx чёрным ящиком</td><td class="a"><code>docs/tests/&lt;EPIC&gt;/test-cases.md</code></td></tr>
-<tr><td class="n">5</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-planner</span></td><td>Режет эпик на срезы. В каждом плане — «Покрытие кейсов»: кейс → срез, уровень теста, ожидаемый статус, оценка автотестов (для старых кейсов — с поиском существующих тестов)</td><td class="a"><code>&lt;slug&gt;.plan.md</code>, раздел «Покрытие кейсов»</td></tr>
-<tr class="gate-row"><td class="n">6</td><td class="w"><span class="tag t-gate">Гейт 2</span><span class="name">разработчик, QA, аналитик</span></td><td>Согласуют планы и намерение покрытия: какие кейсы закроют автотесты и насколько</td><td class="a">Планы согласованы</td></tr>
+<tr><td class="n">1</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-analyst</span></td><td>Запускает аналитик. Пишет BRD с критериями AC-xxx</td><td class="a"><code>requirements.md</code> эпика</td></tr>
+<tr class="gate-row"><td class="n">2</td><td class="w"><span class="tag t-gate">Гейт 1</span><span class="name">аналитик, заказчик</span></td><td>Одобряют BRD</td><td class="a">BRD одобрен</td></tr>
+<tr><td class="n">3</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-planner</span></td><td>В сессии аналитика режет эпик на срезы. Оценка автотестов — <b>предварительная</b>, по AC</td><td class="a"><code>&lt;slug&gt;.plan.md</code></td></tr>
+<tr><td class="n">4</td><td class="w"><span class="tag t-human">человек</span><span class="name">аналитик → QA</span></td><td>Передаёт BRD и планы QA. agent-analyst agent-qa не вызывает: у аналитика нет TestRail</td><td class="a">—</td></tr>
+<tr><td class="n">5</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-qa · дизайн</span></td><td>Запускает QA. Ищет кейсы через <span class="tag t-script">testrail-api</span> (только чтение): REUSE/UPDATE или «не оценено»; новые — TC-xx чёрным ящиком. Раскладывает по срезам, пишет намерение и обоснование оценки</td><td class="a"><code>docs/tests/&lt;EPIC&gt;/test-cases.md</code></td></tr>
+<tr class="gate-row"><td class="n">6</td><td class="w"><span class="tag t-gate">Гейт 2</span><span class="name">разработчик, QA</span></td><td>Проводит agent-qa. Согласуют планы, кейсы, намерение и итоговую оценку автотестов</td><td class="a">Планы и кейсы согласованы</td></tr>
 </table>
-<p class="abbr"><b>FR / BR</b> — функциональные / бизнес-требования · <b>AC-xxx</b> — критерии приёмки · <b>TC-xx</b> — черновик кейса · <b>REUSE / UPDATE</b> — переиспользовать / дополнить существующий кейс · <b>чёрный ящик</b> — ожидания только из требований, без чтения кода · <b>endpoint</b> — адрес метода API · <b>testrail-api</b> — набор скриптов для работы с API TestRail; их запускает сам agent-qa на компьютере того, кто его вызвал, под его учётной записью TestRail, запись — только после «да» человека</p>
-<aside>Подробно по стадии 1. Аналитик запускает agent-analyst, тот пишет BRD с критериями приёмки, и на первом гейте его одобряют. Дальше новое: agent-analyst в той же сессии вызывает agent-qa в режиме дизайна. agent-qa сначала ищет в TestRail существующие кейсы — скриптами из скилла testrail-api, только на чтение, писать в TestRail в этом режиме запрещено. Что нашлось — переиспользуем или дополняем; если у старого кейса нет меток в коде, он помечается «покрытие не оценено». Новые кейсы — черновики с временными номерами TC. Затем agent-planner раскладывает кейсы по срезам и для каждого пишет намерение: каким уровнем тестов и до какого статуса закрываем, плюс оценку трудозатрат. На втором гейте люди согласуют это вместе с планами.</aside>
+<p class="abbr"><b>AC-xxx</b> — критерии приёмки · <b>TC-xx</b> — черновик кейса · <b>REUSE / UPDATE</b> — переиспользовать / дополнить существующий кейс · <b>чёрный ящик</b> — ожидания только из требований, без чтения кода · <b>намерение</b> — какие кейсы закроют автотесты, каким уровнем и насколько · <b>testrail-api</b> — набор скриптов для работы с API TestRail; agent-qa запускает их на компьютере того, кто его вызвал, под его учётной записью TestRail, запись — только после «да» человека</p>
+<aside>Подробно по стадии 1. Аналитик запускает agent-analyst, тот пишет BRD, на первом гейте его одобряют. Затем в той же сессии agent-planner режет эпик на срезы; оценка автотестов у него пока предварительная, потому что кейсов ещё нет. Дальше важное изменение: агент работает с правами запустившего человека, а у аналитика нет доступа к TestRail. Поэтому аналитик передаёт BRD и планы QA, и уже QA запускает agent-qa в своей сессии. agent-qa ищет существующие кейсы, пишет новые черновики, раскладывает их по срезам и пишет намерение покрытия с обоснованием оценки. Второй гейт проводит agent-qa: разработчик и QA согласуют планы, кейсы и итоговую цифру. Если отклонены планы — новый раунд у agent-planner в сессии аналитика.</aside>
 </section>
 
 <section id="d1b" class="has-abbr">
 <div class="head">
 <p class="eyebrow">ПОДРОБНО · СТАДИЯ 1 · ПОСЛЕ ГЕЙТА 2</p>
-<h2>Выгрузка кейсов в TestRail и замена TC-xx на C-id</h2>
+<h2>Выгрузка кейсов в TestRail и файлы срезов</h2>
 </div>
 <table class="steps">
 <tr><th></th><th>КТО</th><th>ЧТО ДЕЛАЕТ</th><th>АРТЕФАКТ</th></tr>
 <tr><td class="n">7</td><td class="w"><span class="tag t-human">человек</span><span class="name">любой из команды</span></td><td>Заводит подзадачи в Jira и отдельно вызывает agent-qa в режиме выгрузки</td><td class="a">Ключи срезов KEY</td></tr>
 <tr><td class="n">8</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-qa · выгрузка</span></td><td>Перечитывает актуальные кейсы, собирает один набор: CREATE, UPDATE, REUSE, новые секции. Без ключа среза его кейсы не выгружает</td><td class="a">Список изменений на согласие</td></tr>
-<tr class="gate-row"><td class="n">9</td><td class="w"><span class="tag t-gate">HUMAN GATE</span><span class="name">QA / аналитик</span></td><td>Одно «да» на весь набор. Изменился набор — вопрос заново</td><td class="a">—</td></tr>
+<tr class="gate-row"><td class="n">9</td><td class="w"><span class="tag t-gate">HUMAN GATE</span><span class="name">QA</span></td><td>Одно «да» на весь набор. Изменился набор — вопрос заново</td><td class="a">—</td></tr>
 <tr><td class="n">10</td><td class="w"><span class="tag t-script">скрипты testrail-api</span><span class="name">запускает agent-qa</span></td><td><code>add_section</code> → <code>Change Request/&lt;KEY&gt;</code>; <code>add_case</code>, <code>update_case</code>; KEY дописывается в References. Затем чтение каждого кейса для сверки</td><td class="a">Кейсы в TestRail с C-id</td></tr>
-<tr><td class="n">11</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-qa · выгрузка</span></td><td>Заменяет TC-xx на C-id во всех артефактах, отдаёт таблицу соответствий</td><td class="a"><code>test-cases.md</code>, <code>&lt;slug&gt;.plan.md</code></td></tr>
-<tr><td class="n">12</td><td class="w"><span class="tag t-human">человек</span><span class="name">автор задачи</span></td><td>Коммитит артефакты с C-id. Повторно согласовывать планы не нужно</td><td class="a">Коммит в репозиторий</td></tr>
+<tr><td class="n">11</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-qa · выгрузка</span></td><td>TC-xx → C-id в кейсах эпика. На каждый срез — файл: шаги кейсов как в TestRail и матрица с обещанием</td><td class="a"><code>docs/tests/&lt;KEY&gt;/test-cases.md</code></td></tr>
+<tr><td class="n">12</td><td class="w"><span class="tag t-human">человек</span><span class="name">автор задачи</span></td><td>Коммитит <code>docs/tests/**</code> отдельным MR до первого task-start. Планы не трогаются</td><td class="a">MR в dev</td></tr>
 </table>
-<p class="abbr"><b>KEY</b> — Jira-ключ среза · <b>CREATE / UPDATE / REUSE</b> — создать / дополнить / переиспользовать кейс · <b>HUMAN GATE</b> — агент ждёт явного «да» человека · <b>References</b> — поле кейса TestRail со ссылкой на задачу · <b>C-id</b> — постоянный номер кейса · <b>add_section, add_case, update_case</b> — методы API TestRail · <b>testrail-api</b> — набор скриптов для работы с API TestRail; их запускает сам agent-qa на компьютере того, кто его вызвал, под его учётной записью TestRail, запись — только после «да» человека</p>
-<aside>Почему выгрузка отдельно: у кейса в TestRail поле References — это ключ задачи, а ключей срезов на втором гейте ещё нет, и агентам запрещено их придумывать. Поэтому сначала кто-то из команды заводит подзадачи в Jira, потом запускает agent-qa в режиме выгрузки. agent-qa собирает весь набор изменений — какие кейсы создать, какие дополнить, к каким дописать ключ, какие секции создать — и задаёт один вопрос. Только после «да» agent-qa запускает скрипты testrail-api — на компьютере того, кто его вызвал, под его учётной записью TestRail — и они пишут в TestRail: новые кейсы ложатся в Change Request с ключом среза, к существующим ключ дописывается, а не заменяет старые. После записи agent-qa перечитывает каждый кейс, сверяет и меняет временные TC на настоящие C-id в файлах. Человек коммитит.</aside>
+<p class="abbr"><b>KEY</b> — Jira-ключ среза · <b>CREATE / UPDATE / REUSE</b> — создать / дополнить / переиспользовать кейс · <b>HUMAN GATE</b> — агент ждёт явного «да» человека · <b>References</b> — поле кейса TestRail со ссылкой на задачу · <b>C-id</b> — постоянный номер кейса · <b>файл среза</b> — с ним стадия 2 работает без доступа к TestRail · <b>MR</b> — Merge Request · <b>task-start</b> — команда старта разработки среза · <b>add_section, add_case, update_case</b> — методы API TestRail · <b>testrail-api</b> — набор скриптов для работы с API TestRail; их запускает сам agent-qa на компьютере того, кто его вызвал, под его учётной записью TestRail, запись — только после «да» человека</p>
+<aside>Почему выгрузка отдельно: у кейса в TestRail поле References — это ключ задачи, а ключей срезов на втором гейте ещё нет, и агентам запрещено их придумывать. Поэтому сначала кто-то из команды заводит подзадачи в Jira, потом запускает agent-qa в режиме выгрузки. agent-qa собирает весь набор изменений — какие кейсы создать, какие дополнить, к каким дописать ключ, какие секции создать — и задаёт один вопрос. Только после «да» agent-qa запускает скрипты testrail-api — на компьютере того, кто его вызвал, под его учётной записью TestRail — и они пишут в TestRail: новые кейсы ложатся в Change Request с ключом среза, к существующим ключ дописывается, а не заменяет старые. После записи agent-qa перечитывает каждый кейс, сверяет и меняет временные TC на настоящие C-id. И создаёт файл каждого среза: в нём шаги кейсов ровно как в TestRail и матрица с обещанием. Это важно, потому что у разработчика и его агентов доступа к TestRail нет — сверяться они будут с этим файлом. Человек коммитит файлы отдельным MR до старта разработки, планы при этом не трогаются.</aside>
 </section>
 
 <section id="d2a" class="alt has-abbr">
@@ -701,7 +705,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <table class="steps">
 <tr><th></th><th>КТО</th><th>ЧТО ДЕЛАЕТ</th><th>АРТЕФАКТ</th></tr>
 <tr><td class="n">1</td><td class="w"><span class="tag t-human">человек</span><span class="name">разработчик</span></td><td>Запускает <code>/task-start &lt;KEY&gt;</code></td><td class="a">—</td></tr>
-<tr><td class="n">2</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-teamlead</span></td><td>Оркестрирует стадию; передаёт исполнителям план среза с «Покрытием кейсов» и <code>test-cases.md</code></td><td class="a">—</td></tr>
+<tr><td class="n">2</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-teamlead</span></td><td>Оркестрирует стадию; передаёт исполнителям план среза и файл среза <code>test-cases.md</code>: шаги кейсов и матрица</td><td class="a">—</td></tr>
 <tr><td class="n">3</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-solution-architect</span><br><span class="small">если есть арх. шаг</span></td><td>Сначала ищет существующие тесты на шаги кейса (по метке, по поведению). Затем AT-xx: уровень, AC, C-id, номера шагов. Новые тесты — только на непокрытые шаги</td><td class="a">План верификации в <code>docs/specs/&lt;KEY&gt;/spec.md</code></td></tr>
 <tr><td class="n">3′</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-tester</span><br><span class="small">если арх. шага нет</span></td><td>То же самое, но записывает AT-xx сразу в матрицу с пометкой <code>origin: tester</code></td><td class="a">Матрица в <code>docs/tests/&lt;KEY&gt;/test-cases.md</code></td></tr>
 <tr><td class="n">4</td><td class="w"><span class="tag t-agent">агент</span><span class="name">agent-spec-auditor</span></td><td>Проверяет, что AT-xx дают обещанное покрытие: для «полностью» — интеграционный тест через HTTP на каждый шаг. Нет — BLOCKER/MAJOR</td><td class="a">Отчёт аудита спеки</td></tr>
@@ -726,6 +730,44 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 </table>
 <p class="abbr"><b>AT-xx</b> — запланированный автотест · <b>Trait</b> — атрибут-метка теста в xUnit · <b>YAML</b> — формат матрицы · <b>MR</b> — Merge Request в GitLab · <b>CI</b> — автопрогон тестов · <b>JUnit</b> — стандартный формат результатов тестов · <b>Approved / Changes Requested</b> — ревью принято / нужны правки</p>
 <aside>Вторая половина стадии 2. agent-coder реализует срез; agent-tester пишет тесты по спроектированному списку и ставит на них метку кейса — обычный атрибут Trait. Ключевой шаг: после написания agent-tester заполняет матрицу по факту — что реально покрыто, какими тестами и каких шагов. Если обещали «полностью», а получилось «частично», причина пишется в матрицу, а agent-tech-writer выносит её в changes.md — QA увидит её на приёмке. agent-reviewer проверяет честность: метка стоит только на тестах, которые реально проверяют шаги кейса, матрица совпадает с кодом. Дальше человек делает коммит и MR, pipeline прогоняет тесты.</aside>
+</section>
+
+<section id="crossslice" class="has-abbr">
+<div class="head">
+<p class="eyebrow">ПОДРОБНО · КЕЙС НА СТЫКЕ СРЕЗОВ</p>
+<h2>Кейс двух срезов: тесты пишут оба, принимается он в последнем</h2>
+</div>
+<p class="pm" style="font-size:22px;margin:0 0 18px">Пример: <b>C40230 «Создание и подписание документа»</b>. Шаги 1–2 (создать) — AC-002, срез <span class="mono">PRJ-4812</span>; шаг 3 (подписать) — AC-006, срез <span class="mono">PRJ-4815</span></p>
+<div class="row" style="gap:28px">
+<div style="width:560px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">РАННИЙ СРЕЗ · <span class="mono">PRJ-4812</span></p>
+<pre class="code sm"><span class="c-key">case:</span> <span class="c-attr">C40230</span>
+<span class="c-key">final_in:</span> <span class="c-attr">PRJ-4815</span>
+<span class="c-key">actual:</span> <span class="c-ok">full</span>  <span class="c-com"># по шагам 1–2</span>
+<span class="c-key">steps:</span> {covered: [1, 2]}
+<span class="c-key">tests:</span>
+  - Create_Valid_Returns201</pre>
+<p class="pm" style="font-size:20px">Отчёт: «промежуточный срез, приёмка в PRJ-4815». QA этот кейс здесь не гоняет</p>
+</div>
+<div style="width:560px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">ФИНАЛЬНЫЙ СРЕЗ · <span class="mono">PRJ-4815</span></p>
+<pre class="code sm"><span class="c-key">case:</span> <span class="c-attr">C40230</span>
+<span class="c-key">actual:</span> <span class="c-ok">full</span>  <span class="c-com"># по всем шагам</span>
+<span class="c-key">steps:</span> {covered: [1, 2, 3]}
+<span class="c-key">tests:</span>
+  - Create_Valid_Returns201 <span class="c-com"># из 4812</span>
+  - Sign_Valid_Returns200</pre>
+<p class="pm" style="font-size:20px">Приёмка кейса и поля покрытия в TestRail — только здесь</p>
+</div>
+<div class="grow panel">
+<p class="ph">КТО ЧТО ДЕЛАЕТ</p>
+<p class="pm"><span class="tag t-agent">agent-qa · выгрузка</span> кладёт кейс в файлы обоих срезов, в раннем — с <span class="mono">final_in</span></p>
+<p class="pm"><span class="tag t-agent">agent-tester</span> раннего среза — тесты и статус только на свои шаги</p>
+<p class="pm"><span class="tag t-agent">agent-tester</span> финального — переносит тесты раннего, проверяет имена по коду, считает статус по всем шагам</p>
+</div>
+</div>
+<p class="abbr"><b>срез</b> — подзадача эпика в Jira · <b>PRJ-4812 / PRJ-4815</b> — Jira-ключи срезов · <b>C40230</b> — номер кейса в TestRail · <b>AC</b> — критерий приёмки · <b>final_in</b> — поле матрицы: в каком срезе кейс принимается целиком · <b>covered</b> — шаги со статусом «покрыт» · <b>поля покрытия</b> — Dev coverage / Dev autotests в кейсе TestRail</p>
+<aside>Отдельный случай — кейс, который проверяет критерии из двух срезов. Например, «создать и подписать документ»: создание делается в одном срезе, подписание — в следующем. Тесты на создание пишутся раньше, и их надо куда-то записать. Поэтому agent-qa при выгрузке кладёт кейс в файлы обоих срезов, а в раннем ставит пометку final_in — «принимается в PRJ-4815». В раннем срезе agent-tester записывает только свои шаги, отчёт показывает «промежуточный срез», и QA этот кейс там не принимает. В финальном срезе agent-tester переносит тесты из раннего, проверяет, что они ещё есть в коде, и считает статус по всем шагам. Приёмка и запись полей в TestRail — только там, когда функциональность собрана целиком.</aside>
 </section>
 
 <section id="d3" class="has-abbr">
@@ -755,7 +797,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <div style="width:880px;flex:none">
 <table class="mini" style="font-size:20px">
 <tr><th style="width:34px">#</th><th style="width:250px">КТО</th><th>ЧТО ДЕЛАЕТ</th></tr>
-<tr><td class="n">1</td><td><span class="tag t-human">QA</span></td><td>Правит шаги или ожидания кейса через <span class="tag t-agent">agent-qa</span> (UPDATE): в <span class="mono">test-cases.md</span> и в TestRail после «да». C-id не меняется, покрытие кейса сбрасывается в «не оценено»</td></tr>
+<tr><td class="n">1</td><td><span class="tag t-human">QA</span></td><td>Правит шаги или ожидания кейса через <span class="tag t-agent">agent-qa</span> (UPDATE): в TestRail после «да» и в шагах <b>каждого файла среза</b> с этим кейсом — без этого правка не завершена. C-id тот же, покрытие сбрасывается в «не оценено»</td></tr>
 <tr><td class="n">2</td><td><span class="tag t-human">QA</span></td><td>Сообщает разработчику: какой кейс и какие шаги изменились</td></tr>
 <tr><td class="n">3</td><td><span class="tag t-agent">agent-tester</span><br><span class="small" style="font-size:17px">запускает разработчик</span></td><td>Находит тесты кейса по метке C-id и сверяет каждый изменённый шаг: покрывает ли его тест по-прежнему → решение по таблице справа</td></tr>
 <tr><td class="n">4</td><td><span class="tag t-agent">agent-coder</span> <span class="tag t-agent">agent-tester</span></td><td>Правят или дописывают тесты, меняют уровень; обновляют матрицу. Стало хуже плана — понижение с причиной</td></tr>
@@ -778,7 +820,7 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 </div>
 </div>
 <p class="abbr"><b>UPDATE</b> — дополнить существующий кейс, номер сохраняется · <b>C-id</b> — номер кейса в TestRail · <b>метка</b> — атрибут <span class="mono">[Trait("TestRail", "C-id")]</span> в тесте · <b>ассерт</b> — проверка ожидаемого результата в тесте · <b>уровень теста</b> — unit (класс без сервиса) или интеграционный (через HTTP) · <b>«не оценено»</b> — покрытие не сверено, кейс проверяется вручную полностью · <b>понижение</b> — покрытие стало хуже обещанного · <b>MR</b> — Merge Request · <b>CI</b> — автопрогон тестов</p>
-<aside>Частый вопрос: что делать, если тесты уже написаны, а QA понял, что кейс надо поправить. Кейс правится как обычно — через agent-qa, с подтверждением, номер в TestRail остаётся тем же. Важно: agent-qa сразу сбрасывает покрытие кейса в «не оценено». Пока тесты не сверены заново, отчёт не даёт облегчения, и кейс проверяется вручную полностью — даже если разработчику забыли сообщить. Дальше главное — не забыть, что тесты были написаны под старую версию. QA сообщает разработчику, какие шаги изменились. Разработчик запускает agent-tester: тот по метке находит все тесты кейса и сверяет каждый изменённый шаг. Справа — шпаргалка решений. Поменялась только формулировка — тест не трогаем. Поменялось ожидание — правим ассерт. Добавился шаг — дописываем тест или честно пишем «не покрыт». Если шаг теперь надо проверять через API, а был только unit-тест — меняем уровень на интеграционный. Если шаг зависит от стенда, тест не поможет. А если сервис вообще ведёт себя не так, как новый кейс, — это уже не про тест, а баг или новая задача. После правок — ревью, MR, новый отчёт, и QA принимает кейс по нему.</aside>
+<aside>Частый вопрос: что делать, если тесты уже написаны, а QA понял, что кейс надо поправить. Кейс правится как обычно — через agent-qa, с подтверждением, номер в TestRail остаётся тем же. И обязательно в файле среза: у разработчика и его агентов нет доступа к TestRail, они сверяются только с этим файлом, поэтому без него правка не считается завершённой. Важно: agent-qa сразу сбрасывает покрытие кейса в «не оценено». Пока тесты не сверены заново, отчёт не даёт облегчения, и кейс проверяется вручную полностью — даже если разработчику забыли сообщить. Дальше главное — не забыть, что тесты были написаны под старую версию. QA сообщает разработчику, какие шаги изменились. Разработчик запускает agent-tester: тот по метке находит все тесты кейса и сверяет каждый изменённый шаг. Справа — шпаргалка решений. Поменялась только формулировка — тест не трогаем. Поменялось ожидание — правим ассерт. Добавился шаг — дописываем тест или честно пишем «не покрыт». Если шаг теперь надо проверять через API, а был только unit-тест — меняем уровень на интеграционный. Если шаг зависит от стенда, тест не поможет. А если сервис вообще ведёт себя не так, как новый кейс, — это уже не про тест, а баг или новая задача. После правок — ревью, MR, новый отчёт, и QA принимает кейс по нему.</aside>
 </section>
 
 <section id="status" class="has-abbr">
@@ -787,13 +829,13 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <h2>Процесс в агентах готов — осталось пилот и две внешние зависимости</h2>
 </div>
 <div class="row">
-<div class="card"><p class="num">22 / 26</p><h3>задачи изменения выполнены</h3><p class="card-text">Агенты agent-analyst, agent-qa, agent-planner, agent-tester, agent-solution-architect, agent-spec-auditor, agent-reviewer, agent-teamlead; справочники, wiki-стандарты, скрипт создания секции TestRail</p></div>
+<div class="card"><p class="num">38 / 42</p><h3>задачи изменения выполнены</h3><p class="card-text">Агенты agent-analyst, agent-qa, agent-planner, agent-tester, agent-solution-architect, agent-spec-auditor, agent-reviewer, agent-teamlead; справочники, wiki-стандарты; порядок стадии 1 пересмотрен по ревью</p></div>
 <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:56px;height:56px;color:#B4521C" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><h3>Администратор TestRail</h3><p class="card-text">Поля кейса «Dev coverage» и «Dev autotests». Поле State не трогаем — оно занято автоматизацией QA</p></div>
 <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:56px;height:56px;color:#B4521C" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><h3>SRE</h3><p class="card-text">Python-джоба отчёта покрытия в CI сервиса. Без неё процесс работает: QA смотрит pipeline сам</p></div>
 </div>
 <p class="small">Ни одна внешняя зависимость не блокирует старт: без полей и без джобы всё работает по матрице в репозитории.</p>
 <p class="abbr"><b>agent-…</b> — ИИ-агенты AI SDLC · <b>wiki-стандарты</b> — правила команды в llm-wiki · <b>SRE</b> — инженеры инфраструктуры и CI · <b>CI</b> — автопрогон тестов в GitLab · <b>Dev coverage / Dev autotests</b> — новые поля кейса TestRail · <b>State</b> — существующее поле автоматизации QA</p>
-<aside>Статус. Изменение в агентах и стандартах реализовано: 22 из 26 задач. Осталось три вещи вне репозитория: администратор TestRail должен завести два поля для покрытия, SRE — встроить джобу отчёта, и нужен пилот на реальном эпике. Важно, что ничего из этого не блокирует старт: пока полей и отчёта нет, всё работает по матрице в репозитории, просто QA смотрит pipeline сам.</aside>
+<aside>Статус. Изменение в агентах и стандартах реализовано: 38 из 42 задач, включая пересмотр по ревью — дизайн кейсов перенесён в сессию QA, появились файлы срезов. Осталось проверить скрипт создания секции на тестовом проекте TestRail. Осталось три вещи вне репозитория: администратор TestRail должен завести два поля для покрытия, SRE — встроить джобу отчёта, и нужен пилот на реальном эпике. Важно, что ничего из этого не блокирует старт: пока полей и отчёта нет, всё работает по матрице в репозитории, просто QA смотрит pipeline сам.</aside>
 </section>
 
 <section id="ask" class="dark has-abbr">
@@ -802,13 +844,13 @@ public void Validate_WrongLength_Fails(int digits)</pre>
 <h2>Пилот на одном эпике и ваша обратная связь</h2>
 </div>
 <div class="row">
-<div class="card"><h3>QA</h3><p class="card-text">Согласовать шкалу покрытия и правило облегчённой приёмки; участвовать в Гейте 2 по намерению покрытия</p></div>
+<div class="card"><h3>QA</h3><p class="card-text">Согласовать шкалу покрытия и правило облегчённой приёмки; после планирования запускать agent-qa в своей сессии и проводить Гейт 2</p></div>
 <div class="card"><h3>Разработчики</h3><p class="card-text">Метки TestRail в тестах, поиск существующих тестов вместо дублей, честная матрица по факту</p></div>
-<div class="card"><h3>Аналитики</h3><p class="card-text">Новый шаг agent-qa между BRD и планированием; кейсы в согласовании планов</p></div>
+<div class="card"><h3>Аналитики</h3><p class="card-text">После agent-planner передать BRD и планы QA; кейсы входят в согласование планов</p></div>
 </div>
 <p class="lead">Предложение: выбрать эпик для пилота — [название эпика] — и через [N недель] разобрать, сколько ручной работы сэкономили.</p>
-<p class="abbr"><b>QA</b> — инженер по тестированию (человек) · <b>agent-qa</b> — ИИ-агент тест-кейсов и приёмки · <b>Гейт 2</b> — согласование планов и покрытия людьми · <b>BRD</b> — документ бизнес-требований · <b>эпик</b> — крупная задача Jira, которая делится на срезы</p>
-<aside>И что нужно от вас. QA — согласовать шкалу и правило облегчённой приёмки, это ключевое доверие во всей схеме. Разработчикам — ставить метки и не плодить дубли. Аналитикам — учесть новый шаг agent-qa перед планированием. Предлагаю выбрать один эпик для пилота и после него посмотреть на цифры: сколько кейсов закрылось автотестами и сколько ручной проверки мы сэкономили. Вопросы?</aside>
+<p class="abbr"><b>QA</b> — инженер по тестированию (человек) · <b>agent-qa</b> — ИИ-агент тест-кейсов и приёмки · <b>agent-planner</b> — ИИ-агент планирования · <b>сессия</b> — запуск агента человеком под его учётной записью · <b>Гейт 2</b> — согласование людьми планов, кейсов и покрытия · <b>BRD</b> — документ бизнес-требований · <b>эпик</b> — крупная задача Jira, которая делится на срезы</p>
+<aside>И что нужно от вас. QA — согласовать шкалу и правило облегчённой приёмки, это ключевое доверие во всей схеме, и включаться в стадию 1 отдельным запуском agent-qa после планирования. Разработчикам — ставить метки и не плодить дубли. Аналитикам — после планирования передавать BRD и планы QA: сами они agent-qa не запускают, у них нет доступа к TestRail. Предлагаю выбрать один эпик для пилота и после него посмотреть на цифры: сколько кейсов закрылось автотестами и сколько ручной проверки мы сэкономили. Вопросы?</aside>
 </section>
 </div>
 <div id="notes"></div>
