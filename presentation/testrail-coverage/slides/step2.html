@@ -1,24 +1,26 @@
 <section id="step2" class="has-abbr">
 <div class="head">
-<p class="eyebrow">ШАГ 2 · ПОКРЫТИЕ В ПЛАНЕ</p>
-<h2>agent-planner отмечает, какие кейсы закроют автотесты</h2>
+<p class="eyebrow">ШАГ 2 · НАМЕРЕНИЕ ПОКРЫТИЯ</p>
+<h2>agent-qa отмечает, что закроют автотесты</h2>
 </div>
 <div class="row" style="gap:28px">
 <div style="width:760px;display:flex;flex-direction:column;gap:14px">
-<p class="ph" style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">ПЛАН СРЕЗА · <span class="mono">create-document.plan.md</span> · РАЗДЕЛ «ПОКРЫТИЕ КЕЙСОВ»</p>
-<pre class="code sm"><span class="c-key">coverage:</span>
-  <span class="c-key">key:</span> PRJ-4800
+<p class="ph" style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)"><span class="mono">docs/tests/PRJ-4800/test-cases.md</span> · НАМЕРЕНИЕ</p>
+<pre class="code sm"><span class="c-key">intent:</span>
   <span class="c-key">cases:</span>
     - <span class="c-key">case:</span> <span class="c-attr">TC-01</span>   <span class="c-com"># создание, валидные данные</span>
       <span class="c-key">ac:</span> [AC-001]
+      <span class="c-key">slices:</span> [{slice: create-document}]
       <span class="c-key">level:</span> integration
       <span class="c-key">planned:</span> <span class="c-ok">full</span>
     - <span class="c-key">case:</span> <span class="c-attr">TC-02</span>   <span class="c-com"># невалидный ИНН</span>
       <span class="c-key">ac:</span> [AC-002]
+      <span class="c-key">slices:</span> [{slice: create-document}]
       <span class="c-key">level:</span> integration
       <span class="c-key">planned:</span> <span class="c-ok">full</span>
     - <span class="c-key">case:</span> <span class="c-attr">TC-03</span>   <span class="c-com"># проверка клиента</span>
       <span class="c-key">ac:</span> [AC-004]
+      <span class="c-key">slices:</span> [{slice: check-client}]
       <span class="c-key">level:</span> none
       <span class="c-key">planned:</span> none
       <span class="c-key">reason:</span> "внешняя система"</pre>
@@ -34,13 +36,13 @@
 </table>
 </div>
 <div class="panel">
-<p class="ph">ЗАЧЕМ ЭТО НУЖНО</p>
-<p class="pm">Объём автотестов и ручной приёмки виден до разработки и входит в оценку среза. Конкретные тесты agent-planner не проектирует — это шаг 3.</p>
+<p class="ph">ОЦЕНКА — В ДВЕ ФАЗЫ</p>
+<p class="pm">agent-planner — предварительная, по AC. agent-qa — обоснование по кейсам. Итоговую цифру утверждают люди на Гейте 2. Тесты здесь не проектируются — это шаг 3.</p>
 </div>
-<div class="who-line"><span class="tag t-agent">agent-planner</span> пишет план</div>
-<div class="who-line" style="margin-top:-8px"><span class="tag t-gate">Гейт 2</span> QA и разработчик согласуют план по покрытию кейсов тестами</div>
+<div class="who-line"><span class="tag t-agent">agent-qa</span> пишет намерение · уровень следует из шкалы, а не из кода</div>
+<div class="who-line" style="margin-top:-8px"><span class="tag t-gate">Гейт 2</span> разработчик подтверждает или правит уровень теста</div>
 </div>
 </div>
-<p class="abbr"><b>TC-xx</b> — черновик кейса из шага 1 · <b>AC</b> — критерий приёмки · <b>level</b> — уровень тестов: integration (через HTTP) / unit / none · <b>planned</b> — обещанное покрытие: full — полностью, partial — частично, none — нет · <b>YAML</b> — текстовый формат данных, читается и людьми, и скриптами · <b>HTTP</b> — протокол запросов к API</p>
-<aside>Второй шаг. agent-planner режет эпик на срезы и в конце каждого плана пишет раздел «Покрытие кейсов». Это короткий YAML-блок: по каждому кейсу — какой критерий он проверяет, каким уровнем тестов его закрываем и насколько. Справа то же самое в человеческом виде. Кейсы про создание документа обещаем закрыть полностью интеграционными тестами, а проверка клиента во внешней системе — только руками, и причина записана. Это обещание, а не готовые тесты: на втором гейте QA и разработчик согласуют план по покрытию кейсов тестами вместе с планом среза, и оно сразу входит в оценку трудозатрат.</aside>
+<p class="abbr"><b>TC-xx</b> — черновик кейса из шага 1 · <b>AC</b> — критерий приёмки · <b>slices</b> — срезы, к которым относится кейс · <b>level</b> — уровень тестов: integration (через HTTP) / unit / none · <b>planned</b> — обещанное покрытие: full — полностью, partial — частично, none — нет · <b>YAML</b> — текстовый формат данных, читается и людьми, и скриптами · <b>HTTP</b> — протокол запросов к API</p>
+<aside>Второй шаг. Намерение покрытия пишет agent-qa — рядом с кейсами, в файле эпика, а не в плане среза. Это короткий YAML-блок: по каждому кейсу — какой критерий он проверяет, к какому срезу относится, каким уровнем тестов закрываем и насколько. Уровень agent-qa выбирает не по коду, а по шкале: для API-шага «полностью» значит интеграционный тест через HTTP, а зависимость от внешней системы видна прямо из требований. Справа то же самое по-человечески. Оценка автотестов идёт в две фазы: у agent-planner предварительная, у agent-qa — обоснование по кейсам, итог утверждают на втором гейте. Там же разработчик может поправить уровень теста.</aside>
 </section>

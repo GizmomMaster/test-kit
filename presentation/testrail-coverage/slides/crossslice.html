@@ -1,0 +1,37 @@
+<section id="crossslice" class="has-abbr">
+<div class="head">
+<p class="eyebrow">ПОДРОБНО · КЕЙС НА СТЫКЕ СРЕЗОВ</p>
+<h2>Кейс двух срезов: тесты пишут оба, принимается он в последнем</h2>
+</div>
+<p class="pm" style="font-size:22px;margin:0 0 18px">Пример: <b>C40230 «Создание и подписание документа»</b>. Шаги 1–2 (создать) — AC-002, срез <span class="mono">PRJ-4812</span>; шаг 3 (подписать) — AC-006, срез <span class="mono">PRJ-4815</span></p>
+<div class="row" style="gap:28px">
+<div style="width:560px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">РАННИЙ СРЕЗ · <span class="mono">PRJ-4812</span></p>
+<pre class="code sm"><span class="c-key">case:</span> <span class="c-attr">C40230</span>
+<span class="c-key">final_in:</span> <span class="c-attr">PRJ-4815</span>
+<span class="c-key">actual:</span> <span class="c-ok">full</span>  <span class="c-com"># по шагам 1–2</span>
+<span class="c-key">steps:</span> {covered: [1, 2]}
+<span class="c-key">tests:</span>
+  - Create_Valid_Returns201</pre>
+<p class="pm" style="font-size:20px">Отчёт: «промежуточный срез, приёмка в PRJ-4815». QA этот кейс здесь не гоняет</p>
+</div>
+<div style="width:560px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:19px;font-weight:600;letter-spacing:1.5px;color:var(--muted)">ФИНАЛЬНЫЙ СРЕЗ · <span class="mono">PRJ-4815</span></p>
+<pre class="code sm"><span class="c-key">case:</span> <span class="c-attr">C40230</span>
+<span class="c-key">actual:</span> <span class="c-ok">full</span>  <span class="c-com"># по всем шагам</span>
+<span class="c-key">steps:</span> {covered: [1, 2, 3]}
+<span class="c-key">tests:</span>
+  - Create_Valid_Returns201 <span class="c-com"># из 4812</span>
+  - Sign_Valid_Returns200</pre>
+<p class="pm" style="font-size:20px">Приёмка кейса и поля покрытия в TestRail — только здесь</p>
+</div>
+<div class="grow panel">
+<p class="ph">КТО ЧТО ДЕЛАЕТ</p>
+<p class="pm"><span class="tag t-agent">agent-qa · выгрузка</span> кладёт кейс в файлы обоих срезов, в раннем — с <span class="mono">final_in</span></p>
+<p class="pm"><span class="tag t-agent">agent-tester</span> раннего среза — тесты и статус только на свои шаги</p>
+<p class="pm"><span class="tag t-agent">agent-tester</span> финального — переносит тесты раннего, проверяет имена по коду, считает статус по всем шагам</p>
+</div>
+</div>
+<p class="abbr"><b>срез</b> — подзадача эпика в Jira · <b>PRJ-4812 / PRJ-4815</b> — Jira-ключи срезов · <b>C40230</b> — номер кейса в TestRail · <b>AC</b> — критерий приёмки · <b>final_in</b> — поле матрицы: в каком срезе кейс принимается целиком · <b>covered</b> — шаги со статусом «покрыт» · <b>поля покрытия</b> — Dev coverage / Dev autotests в кейсе TestRail</p>
+<aside>Отдельный случай — кейс, который проверяет критерии из двух срезов. Например, «создать и подписать документ»: создание делается в одном срезе, подписание — в следующем. Тесты на создание пишутся раньше, и их надо куда-то записать. Поэтому agent-qa при выгрузке кладёт кейс в файлы обоих срезов, а в раннем ставит пометку final_in — «принимается в PRJ-4815». В раннем срезе agent-tester записывает только свои шаги, отчёт показывает «промежуточный срез», и QA этот кейс там не принимает. В финальном срезе agent-tester переносит тесты из раннего, проверяет, что они ещё есть в коде, и считает статус по всем шагам. Приёмка и запись полей в TestRail — только там, когда функциональность собрана целиком.</aside>
+</section>
