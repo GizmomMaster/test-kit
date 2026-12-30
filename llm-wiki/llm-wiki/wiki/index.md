@@ -3,7 +3,7 @@ type: index
 title: LLM Wiki Index
 description: Контентный каталог wiki — routing-файл. Агент читает первым, маршрутизируется по ссылкам.
 tags: [index, routing]
-updated: 2026-11-24
+updated: 2026-12-30
 sources: []
 ---
 
@@ -91,6 +91,7 @@ sources: []
 | [vertical-slice](concepts/vertical-slice.md) | Vertical Slice — фича = самодостаточная вертикаль |
 | [grasp](concepts/grasp.md) | GRASP — распределение ответственностей в VSA |
 | [solution-scale](concepts/solution-scale.md) | YAGNI/SRP — масштаб решения: дефолт „как в шаблоне“, чек-лист |
+| [test-case-coverage](concepts/test-case-coverage.md) | Покрытие кейсов TestRail автотестами: шкала по шагам, приёмка, flaky/карантин, контракт матрицы |
 | [entry-pattern](concepts/entry-pattern.md) | Entry-классы для DI-регистрации по подслоям |
 | [result-pattern](concepts/result-pattern.md) | Result pattern — error flow без exceptions |
 | [fail-fast](concepts/fail-fast.md) | Fail fast — без catch в бизнес-коде, границы доверия |
