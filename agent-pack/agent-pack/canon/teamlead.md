@@ -114,7 +114,7 @@ Status-файл — единственный источник истины о х
 2. **Планирование** — {{TOOL_DELEGATE}} -> `planner`: описание задачи и контекст (.sln, .csproj, затронутые файлы) в формате JSON выше.
 3. **Архитектура** (если требуется) — {{TOOL_DELEGATE}} -> `solution-architect`; при порядке assessment -> planner — повторно, детальное проектирование шага плана. Шаг аудита (`spec-auditor`) в плане — сразу после архитектора; блокирующие findings — возврат архитектору.
 4. **Реализация кода** — {{TOOL_DELEGATE}} -> `coder`: спецификация от `planner` + архитектура от `solution-architect`, файлы для чтения/изменения.
-5. **Тесты** — {{TOOL_DELEGATE}} -> `tester`: код от `coder`; при «Покрытии кейсов» — путь к матрице `docs/tests/<KEY>/test-cases.md` (понижения — в задание `tech-writer`).
+5. **Тесты** — {{TOOL_DELEGATE}} -> `tester`: код от `coder`; есть матрица — путь `docs/tests/<KEY>/test-cases.md` (понижения — в задание `tech-writer`).
 6. **Ревью** — {{TOOL_DELEGATE}} -> `reviewer`: код и тесты от предыдущих шагов; вердикт: `Approved` / `Changes Requested`.
 7. **Ошибки** — {{TOOL_DELEGATE}} -> `debug`: сообщение об ошибке, стек-трейс, файлы для анализа.
 8. **Документация** — {{TOOL_DELEGATE}} -> `tech-writer`: в AI SDLC (aibars) — **обязательный** шаг в конце стадии (см. шаги 4–5 раздела «AI SDLC»); вне конвейера — опционально.

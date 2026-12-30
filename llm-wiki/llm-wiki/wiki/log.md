@@ -3,7 +3,7 @@ type: log
 title: Wiki Change Log
 description: Append-only журнал изменений wiki — активные записи с 2026-11-04; история 2026-H2 — в архиве log-2026-h2.md
 tags: [log, audit]
-updated: 2026-11-28
+updated: 2026-12-30
 sources: []
 ---
 
@@ -64,3 +64,7 @@ Verification via scripts/lint-wiki.sh: schema 89/89, orphans 0, broken 0, счё
 
 ## [2026-11-28] edit | topics/testing.md -> изменение кейса TestRail после написания тестов
 OpenSpec testrail-autotest-coverage, D24: правка кейса агентом qa сбрасывает факт покрытия в «не оценено», tester сверяет тесты по метке; таблица решений по изменённому шагу — agent-pack refs/tester/coverage.md §7. updated: 2026-11-26 -> 2026-11-28.
+
+## [2026-12-30] edit | topics/ai-sdlc.md, topics/ai-sdlc-contracts.md -> порядок стадии 1 по ревью testrail-autotest-coverage (E4-д)
+Доступы агента = доступам человека, TestRail только у QA: стадия 1 — analyst → planner (предварительная оценка автотестов) → qa «дизайн» отдельной сессией QA-человека (поиск кейсов, раскладка по срезам, намерение `intent` в test-cases.md эпика) → согласование планов.
+Выгрузка создаёт файл среза docs/tests/<KEY>/test-cases.md (шаги кейсов + матрица, `final_in` для кейса на стыке срезов); docs/tests/** — отдельным MR до первого /task-start. Раздел «Покрытие кейсов» из мелких планов убран. updated: 2026-11-26 -> 2026-12-30.
